@@ -4,6 +4,8 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"net/http"
+	"net/http/httptest"
 	"testing"
 
 	"github.com/tsulatsitamim/tama-router/internal/store"
@@ -140,5 +142,35 @@ func TestValidate(t *testing.T) {
 	s.Strategy = "round-robin"
 	if s.Validate() == nil {
 		t.Error("unknown strategy must fail")
+	}
+}
+
+func TestDecisionFormat(t *testing.T) {
+	for name, reply := range map[string]string{
+		"cloudflare-wrapped": `{"result":{"model":"clef-flash","answers":{"tier":{"type":"choice","choice":"COMPLEX","probabilities":{"COMPLEX":0.9}}}},"success":true}`,
+		"bare":               `{"model":"clef","answers":{"tier":{"type":"choice","choice":"SIMPLE"}}}`,
+	} {
+		var got map[string]any
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			_ = json.NewDecoder(r.Body).Decode(&got)
+			if r.Header.Get("Authorization") != "Bearer k" {
+				w.WriteHeader(http.StatusUnauthorized)
+				return
+			}
+			_, _ = w.Write([]byte(reply))
+		}))
+		s := Defaults()
+		s.Classifier = ClassifierExternal
+		s.External = External{Format: FormatDecision, BaseURL: srv.URL, Model: "clef-flash", APIKey: "k"}
+		d := (&Router{}).Decide(context.Background(), s, "refactor the store", true)
+		srv.Close()
+		want := map[string]Tier{"cloudflare-wrapped": Complex, "bare": Simple}[name]
+		if d.Source != "llm" || d.Tier != want {
+			t.Errorf("%s: got %+v", name, d)
+		}
+		q := got["questions"].(map[string]any)["tier"].(map[string]any)
+		if got["state"] != "refactor the store" || q["type"] != "choice" || len(q["criteria"].(map[string]any)) != 4 {
+			t.Errorf("%s: bad request body %v", name, got)
+		}
 	}
 }

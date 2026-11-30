@@ -124,9 +124,9 @@ The **decision model** that picks the tier can be:
 
 - **Heuristic:** keyword and size rules. Instant, free and offline.
 - **Subscription model:** a small model (Haiku by default) running on one of your connected Claude accounts.
-- **External endpoint:** any OpenAI-compatible API such as OpenRouter, Groq, or a local Ollama.
-
-  For example, Cloudflare Workers AI: base URL `https://api.cloudflare.com/client/v4/accounts/<ACCOUNT_ID>/ai/v1`, model `@cf/mistralai/mistral-small-3.1-24b-instruct`, and an API token with the *Workers AI* permission. In our tests it classified correctly in about 0.5 s per prompt. Avoid "thinking" models as the decision model: they use up the tiny answer budget before they reply.
+- **External endpoint**, in one of two API formats:
+  - **Decision model (System One).** Purpose-built classifiers that answer a multiple-choice question with calibrated probabilities. **Recommended:** [Cloudflare `clef-flash`](https://huggingface.co/Cloudflare/clef-flash) picked the right tier on every test prompt in about 0.1 s. Use endpoint URL `https://api.cloudflare.com/client/v4/accounts/<ACCOUNT_ID>/ai/run/@cf/cloudflare/clef-flash`, model `clef-flash`, and an API token with the *Workers AI* permission.
+  - **OpenAI chat completions.** Any chat model, such as OpenRouter, Groq, a local Ollama, or Cloudflare at `https://api.cloudflare.com/client/v4/accounts/<ACCOUNT_ID>/ai/v1` with `@cf/mistralai/mistral-small-3.1-24b-instruct` (about 0.5 s). Avoid "thinking" models here: they use up the tiny answer budget before they reply.
 
 Decisions are made once per human turn. Tool-call loops reuse the cached tier, and short follow-ups like "continue" keep the session's previous tier, so a long task doesn't drop to a smaller model halfway through. If the decision model is slow or fails, the heuristic decides instead. Every response carries `X-Tama-Tier`, `X-Tama-Model` and `X-Tama-Decision` so you can see what happened. The Routing page also has a **Try it** box to test prompts before saving.
 

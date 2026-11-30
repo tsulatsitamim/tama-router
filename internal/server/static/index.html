@@ -134,7 +134,7 @@
     .switch[aria-checked="true"]::after { transform: translateX(14px); }
     .switch:disabled { opacity: 0.5; cursor: wait; }
 
-    .field { display: grid; gap: 0.4rem; }
+    .field { display: grid; gap: 0.4rem; align-content: start; }
     .field > span { font-size: 13px; font-weight: 500; color: var(--ink-2); }
     .msg { font-size: 13px; }
     .msg.err { color: var(--danger); white-space: pre-wrap; }
@@ -635,8 +635,9 @@
                 <label class="field"><span>Model</span><input id="rtClsModel" type="text" spellcheck="false" placeholder="claude-haiku-4-5-20251001" /><span class="help">Runs on a connected Claude account and uses a little of its quota per new prompt.</span></label>
               </div>
               <div id="clsExternal" class="grid2">
-                <label class="field"><span>Base URL</span><input id="rtExtUrl" type="url" spellcheck="false" placeholder="https://openrouter.ai/api/v1" /><span class="help">OpenAI-compatible; <code class="inline">/chat/completions</code> is appended.</span></label>
-                <label class="field"><span>Model</span><input id="rtExtModel" type="text" spellcheck="false" placeholder="e.g. openai/gpt-4.1-nano" /></label>
+                <label class="field"><span>API format</span><select id="rtExtFormat"><option value="openai">OpenAI chat completions</option><option value="decision">Decision model (System One)</option></select><span class="help" id="rtExtFormatHelp"></span></label>
+                <label class="field"><span id="rtExtUrlLbl">Base URL</span><input id="rtExtUrl" type="url" spellcheck="false" /><span class="help" id="rtExtUrlHelp"></span></label>
+                <label class="field"><span>Model</span><input id="rtExtModel" type="text" spellcheck="false" /></label>
                 <label class="field"><span>API key</span><input id="rtExtKey" type="password" autocomplete="off" spellcheck="false" /><span class="help" id="rtExtKeyHelp"></span></label>
               </div>
               <div id="clsTimeout" class="grid2">
@@ -733,7 +734,7 @@
   const CLASSIFIERS = [
     ["heuristic", "Heuristic", "Keyword and size rules. Instant and free."],
     ["subscription", "Subscription model", "A small model via a connected Claude account."],
-    ["external", "External endpoint", "Any OpenAI-compatible API: OpenRouter, Groq, Ollama…"],
+    ["external", "External endpoint", "An OpenAI-compatible API or a decision model like Cloudflare clef-flash."],
   ];
   const TIERS = [
     ["SIMPLE", "Lookups, renames, small edits"],
@@ -1373,6 +1374,19 @@
     $("rtClsModel").value = d.classifier_model || "";
     $("rtExtUrl").value = d.external.base_url || "";
     $("rtExtModel").value = d.external.model || "";
+    const decision = d.external.format === "decision";
+    $("rtExtFormat").value = decision ? "decision" : "openai";
+    $("rtExtFormatHelp").textContent = decision
+      ? "Purpose-built classifiers like Cloudflare clef-flash: faster and returns calibrated probabilities."
+      : "Any chat model: OpenRouter, Groq, Cloudflare Workers AI, Ollama…";
+    $("rtExtUrlLbl").textContent = decision ? "Endpoint URL" : "Base URL";
+    $("rtExtUrl").placeholder = decision
+      ? "https://api.cloudflare.com/client/v4/accounts/<ACCOUNT_ID>/ai/run/@cf/cloudflare/clef-flash"
+      : "https://openrouter.ai/api/v1";
+    $("rtExtUrlHelp").innerHTML = decision
+      ? "Full URL; the request is POSTed to it as-is."
+      : 'OpenAI-compatible; <code class="inline">/chat/completions</code> is appended.';
+    $("rtExtModel").placeholder = decision ? "clef-flash" : "e.g. @cf/mistralai/mistral-small-3.1-24b-instruct";
     $("rtExtKey").placeholder = state.routing.api_key_set ? "•••••••• (stored, leave blank to keep)" : "Optional for local endpoints";
     $("rtExtKeyHelp").textContent = state.routing.api_key_set ? "A key is stored. Type a new one to replace it." : "Stored on the server, never sent back to the browser.";
     $("rtTimeout").value = d.timeout_ms;
@@ -1407,6 +1421,7 @@
     else if (t.id === "rtClsModel") d.classifier_model = t.value;
     else if (t.id === "rtExtUrl") d.external.base_url = t.value;
     else if (t.id === "rtExtModel") d.external.model = t.value;
+    else if (t.id === "rtExtFormat") { d.external.format = t.value; renderRouting(true); return; }
     else if (t.id === "rtTimeout") d.timeout_ms = Number(t.value);
     else if (t.id === "rtDefaultTier") d.default_tier = t.value;
     else if (t.dataset.tier) d.models[t.dataset.provider][t.dataset.tier] = t.value;

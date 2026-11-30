@@ -46,7 +46,14 @@ const (
 
 var Tiers = []Tier{Simple, Medium, Complex, Reasoning}
 
+// External API formats for the decision model.
+const (
+	FormatOpenAI   = "openai"   // POST {base_url}/chat/completions, reply text parsed for a tier
+	FormatDecision = "decision" // System One decision API (e.g. Cloudflare clef): POST {base_url}, "choice" question
+)
+
 type External struct {
+	Format  string `json:"format"`
 	BaseURL string `json:"base_url"`
 	APIKey  string `json:"api_key,omitempty"`
 	Model   string `json:"model"`
@@ -112,6 +119,12 @@ func (s *Settings) Validate() error {
 	}
 	s.External.BaseURL = strings.TrimRight(strings.TrimSpace(s.External.BaseURL), "/")
 	s.External.Model = strings.TrimSpace(s.External.Model)
+	if s.External.Format == "" {
+		s.External.Format = FormatOpenAI
+	}
+	if s.External.Format != FormatOpenAI && s.External.Format != FormatDecision {
+		return fmt.Errorf("unknown external.format %q", s.External.Format)
+	}
 	if s.Classifier == ClassifierExternal {
 		u, err := url.Parse(s.External.BaseURL)
 		if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
@@ -285,7 +298,11 @@ func (r *Router) Decide(ctx context.Context, s Settings, text string, allowLLM b
 			answer, err = r.AskSubscription(ctx, s.ClassifierModel, ClassifierPrompt, classifierInput(text))
 		}
 	} else {
-		answer, err = r.askExternal(ctx, s.External, ClassifierPrompt, classifierInput(text))
+		if s.External.Format == FormatDecision {
+			answer, err = r.askDecision(ctx, s.External, clip(text))
+		} else {
+			answer, err = r.askExternal(ctx, s.External, ClassifierPrompt, classifierInput(text))
+		}
 	}
 	if err == nil {
 		if t, ok := ParseTier(answer); ok {
@@ -297,13 +314,21 @@ func (r *Router) Decide(ctx context.Context, s Settings, text string, allowLLM b
 	return Decision{Tier: Heuristic(text), Source: "fallback", Error: err.Error()}
 }
 
-const ClassifierPrompt = `You route requests from a coding assistant to a model tier.
-Read the user's latest message and reply with exactly one word:
-SIMPLE - quick question, lookup, rename, typo, formatting, small one-line edit.
-MEDIUM - typical coding task: write or change a function, explain code, fix a clear bug, write tests.
-COMPLEX - multi-file change, refactor, new feature, migration, unclear bug or failing build.
-REASONING - designing architecture or systems, choosing between trade-offs, hard debugging (races, deadlocks, root cause analysis), algorithms, or the user asks to think hard.
-When a request both changes code and needs deep analysis, prefer REASONING.`
+// TierCriteria describes each tier; shared by the chat prompt and the decision-model question.
+var TierCriteria = map[Tier]string{
+	Simple:    "Quick question, lookup, rename, typo, formatting, or a small one-line edit.",
+	Medium:    "Typical coding task: write or change a function, explain code, fix a clear bug, write tests.",
+	Complex:   "Multi-file change, refactor, new feature, migration, unclear bug or failing build.",
+	Reasoning: "Designing architecture or systems, choosing between trade-offs, hard debugging (races, deadlocks, root cause analysis), algorithms, or the user asks to think hard.",
+}
+
+var ClassifierPrompt = func() string {
+	p := "You route requests from a coding assistant to a model tier.\nRead the user's latest message and reply with exactly one word:\n"
+	for _, t := range Tiers {
+		p += string(t) + " - " + TierCriteria[t] + "\n"
+	}
+	return p + "When a request both changes code and needs deep analysis, prefer REASONING."
+}()
 
 // classifierInput frames the prompt as data so the decision model labels it instead of answering it.
 func classifierInput(text string) string {
@@ -370,6 +395,61 @@ func (r *Router) askExternal(ctx context.Context, e External, system, prompt str
 		return "", fmt.Errorf("decision model returned no choices")
 	}
 	return out.Choices[0].Message.Content, nil
+}
+
+// askDecision asks a System One decision model (Cloudflare clef / clef-flash) one "choice"
+// question whose options are the tiers, and returns the chosen tier name.
+func (r *Router) askDecision(ctx context.Context, e External, text string) (string, error) {
+	body, _ := json.Marshal(map[string]any{
+		"model": e.Model,
+		"state": text,
+		"questions": map[string]any{"tier": map[string]any{
+			"type":         "choice",
+			"instructions": "Which model tier should handle this request from a coding assistant user?",
+			"criteria":     TierCriteria,
+		}},
+	})
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, e.BaseURL, bytes.NewReader(body))
+	if err != nil {
+		return "", err
+	}
+	req.Header.Set("Content-Type", "application/json")
+	if e.APIKey != "" {
+		req.Header.Set("Authorization", "Bearer "+e.APIKey)
+	}
+	client := r.HTTP
+	if client == nil {
+		client = http.DefaultClient
+	}
+	resp, err := client.Do(req)
+	if err != nil {
+		return "", err
+	}
+	defer resp.Body.Close()
+	raw, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+	if resp.StatusCode != http.StatusOK {
+		return "", fmt.Errorf("decision model %d: %s", resp.StatusCode, clip(string(raw)))
+	}
+	type answers map[string]struct {
+		Choice string `json:"choice"`
+	}
+	var out struct {
+		Answers answers `json:"answers"`
+		Result  *struct {
+			Answers answers `json:"answers"`
+		} `json:"result"` // Cloudflare wraps responses in {"result": ...}
+	}
+	if err := json.Unmarshal(raw, &out); err != nil {
+		return "", fmt.Errorf("decision model: %w", err)
+	}
+	a := out.Answers
+	if out.Result != nil {
+		a = out.Result.Answers
+	}
+	if a["tier"].Choice == "" {
+		return "", fmt.Errorf("decision model returned no choice: %s", clip(string(raw)))
+	}
+	return a["tier"].Choice, nil
 }
 
 var (
