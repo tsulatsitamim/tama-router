@@ -968,7 +968,7 @@
     if (remaining == null) return `<div class="bar lv-none ${cls}"></div>`;
     const r = Math.max(0, Math.min(100, Number(remaining)));
     const fill = r <= 0 ? 0 : Math.max(5, Math.round(r / 5) * 5); // 20 segments of 5%
-    return `<div class="bar lv-${level(r)} ${cls}" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${r.toFixed(0)}"><i style="width:${fill}%"></i></div>`;
+    return `<div class="bar lv-${level(r)} ${cls}" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${r.toFixed(0)}"><i style="width:calc(${fill}% - 1px)"></i></div>`;
   }
 
   function meterHTML(label, remaining, title) {
