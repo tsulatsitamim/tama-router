@@ -24,12 +24,15 @@
       --ink: #03080A;
       --ink-2: #2B3033;
       --muted: #505456;
-      --faint: #8B8F92;
-      --line: rgb(3 8 10 / 0.08);
-      --line-strong: rgb(3 8 10 / 0.16);
-      --track: rgb(3 8 10 / 0.07);
+      --faint: #6A6E71;
+      --line: #E7E8EA;
+      --line-strong: #D3D5D8;
+      --track: #ECEDEF;
       --accent: #7624F4;
       --accent-hover: #6519DB;
+      --accent-fill: #7624F4;
+      --accent-fill-hover: #6519DB;
+      --switch-on: #16A34A;
       --accent-ink: #FFFFFF;
       --accent-soft: rgb(118 36 244 / 0.08);
       --ok: #15803D;
@@ -52,9 +55,10 @@
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) {
         --bg: #03080A; --panel: #070C0E; --panel-2: #0B1013; --hover: rgb(252 252 254 / 0.05);
-        --ink: #FCFCFE; --ink-2: #D5D7D9; --muted: #9EA2A5; --faint: #63686B;
-        --line: rgb(252 252 254 / 0.08); --line-strong: rgb(252 252 254 / 0.18); --track: rgb(252 252 254 / 0.08);
+        --ink: #FCFCFE; --ink-2: #D5D7D9; --muted: #9EA2A5; --faint: #8A8F93;
+        --line: #1D2225; --line-strong: #343A3E; --track: #1D2225;
         --accent: #9A6BFF; --accent-hover: #AC86FF; --accent-ink: #FFFFFF; --accent-soft: rgb(154 107 255 / 0.14);
+        --accent-fill: #7444F0; --accent-fill-hover: #6534E6; --switch-on: #16A34A;
         --ok: #4ADE80; --ok-soft: rgb(74 222 128 / 0.1); --warn: #FACC15; --warn-soft: rgb(250 204 21 / 0.1); --meter-warn: #EAB308;
         --danger: #F87171; --danger-soft: rgb(248 113 113 / 0.1);
         --claude: #E07A55; --codex: #FCFCFE;
@@ -65,9 +69,10 @@
     }
     :root[data-theme="dark"] {
       --bg: #03080A; --panel: #070C0E; --panel-2: #0B1013; --hover: rgb(252 252 254 / 0.05);
-      --ink: #FCFCFE; --ink-2: #D5D7D9; --muted: #9EA2A5; --faint: #63686B;
-      --line: rgb(252 252 254 / 0.08); --line-strong: rgb(252 252 254 / 0.18); --track: rgb(252 252 254 / 0.08);
+      --ink: #FCFCFE; --ink-2: #D5D7D9; --muted: #9EA2A5; --faint: #8A8F93;
+      --line: #1D2225; --line-strong: #343A3E; --track: #1D2225;
       --accent: #9A6BFF; --accent-hover: #AC86FF; --accent-ink: #FFFFFF; --accent-soft: rgb(154 107 255 / 0.14);
+      --accent-fill: #7444F0; --accent-fill-hover: #6534E6; --switch-on: #16A34A;
       --ok: #4ADE80; --ok-soft: rgb(74 222 128 / 0.1); --warn: #FACC15; --warn-soft: rgb(250 204 21 / 0.1); --meter-warn: #EAB308;
       --danger: #F87171; --danger-soft: rgb(248 113 113 / 0.1);
       --claude: #E07A55; --codex: #FCFCFE;
@@ -106,11 +111,11 @@
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
       height: 32px; padding: 0 12px; border: 1px solid transparent; border-radius: var(--r);
-      background: var(--accent); color: var(--accent-ink);
+      background: var(--accent-fill); color: var(--accent-ink);
       font-weight: 500; font-size: 14px; white-space: nowrap; text-decoration: none; cursor: pointer; user-select: none;
       transition: background 120ms, border-color 120ms, color 120ms;
     }
-    .btn:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn:hover:not(:disabled) { background: var(--accent-fill-hover); }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn.secondary { background: var(--bg); color: var(--ink); border-color: var(--line); }
     .btn.secondary:hover:not(:disabled) { background: var(--hover); border-color: var(--line-strong); }
@@ -130,7 +135,7 @@
 
     .switch { position: relative; width: 32px; height: 18px; padding: 0; flex: 0 0 auto; border: none; border-radius: 999px; background: var(--line-strong); cursor: pointer; transition: background 160ms; }
     .switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.25); transition: transform 160ms cubic-bezier(0.3, 0.7, 0.4, 1); }
-    .switch[aria-checked="true"] { background: var(--accent); }
+    .switch[aria-checked="true"] { background: var(--switch-on); }
     .switch[aria-checked="true"]::after { transform: translateX(14px); }
     .switch:disabled { opacity: 0.5; cursor: wait; }
 
@@ -152,7 +157,7 @@
     .top { position: sticky; top: 0; z-index: 50; height: 56px; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
     .top-inner { max-width: 1280px; height: 100%; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; gap: 1.5rem; }
     .brand { display: flex; align-items: center; gap: 0.55rem; text-decoration: none; font-weight: 600; font-size: 16px; letter-spacing: -0.02em; }
-    .brand-mark { width: 26px; height: 26px; border-radius: 7px; background: var(--accent); color: #fff; display: grid; place-items: center; flex: 0 0 auto; }
+    .brand-mark { width: 26px; height: 26px; border-radius: 7px; background: var(--accent-fill); color: #fff; display: grid; place-items: center; flex: 0 0 auto; }
     .brand-mark svg { width: 15px; height: 15px; stroke-width: 2.5; }
     .nav { display: flex; align-items: stretch; gap: 0.25rem; height: 100%; margin-left: 0.5rem; }
     .nav a { position: relative; display: flex; align-items: center; gap: 0.4rem; padding: 0 0.6rem; color: var(--muted); text-decoration: none; font-size: 14px; white-space: nowrap; transition: color 120ms; }
@@ -246,7 +251,7 @@
     .card-title .name { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .card-tools { display: flex; align-items: center; gap: 2px; flex: 0 0 auto; }
     .card-tools .switch { margin-right: 8px; }
-    .card-meters { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 32px; }
+    .card-meters { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 56px; }
     .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; font-size: 13.5px; color: var(--muted); }
     .meta > span { display: inline-flex; align-items: center; gap: 0.35rem; }
     .meta > span + span::before { content: ""; width: 1px; height: 13px; background: var(--line-strong); margin: 0 10px; }
@@ -295,7 +300,11 @@
     .keybox code { flex: 1; min-width: 0; font: 13px var(--mono); word-break: break-all; }
 
     /* —— Setup —— */
-    .setup-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; align-items: start; }
+    .endpoint-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 12px 10px 16px; margin-bottom: 24px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--panel); }
+    .endpoint-strip .es-lbl { font-size: 13px; color: var(--muted); }
+    .endpoint-strip code { font: 13px var(--mono); }
+    .endpoint-strip .es-note { margin-left: auto; }
+    .section-h { margin: 40px 0 16px; font-size: 15px; font-weight: 600; }
     .setup-bar { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 16px; }
     .setup-bar .utabs { border-bottom: none; margin-bottom: 0; }
     .setup-bar select { width: 220px; height: 32px; margin-bottom: 6px; }
@@ -304,40 +313,51 @@
     .code-hd .btn { height: 28px; padding: 0 10px; font-size: 13px; background: rgb(255 255 255 / 0.06); color: #D7DCE1; border-color: rgb(255 255 255 / 0.1); }
     .code-hd .btn:hover:not(:disabled) { background: rgb(255 255 255 / 0.12); }
     .code pre { margin: 0; padding: 14px 16px 16px; overflow-x: auto; font: 13px/1.7 var(--mono); color: #E2E6EA; }
-    .t-c { color: #6E7781; }
+    .t-c { color: #8B949E; }
     .t-k { color: #C4A5FF; }
     .t-p { color: #8CC8FF; }
     .t-s { color: #A6E3B8; }
-    .side-stack { display: grid; gap: 16px; }
-    .endpoint-row { display: flex; align-items: center; gap: 0.25rem; padding: 6px 6px 6px 12px; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel-2); }
-    .endpoint-row code { flex: 1; min-width: 0; font: 13px var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; counter-reset: s; }
+    .steps { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; counter-reset: s; }
     .steps li { display: grid; grid-template-columns: 22px 1fr; gap: 0.7rem; font-size: 13.5px; color: var(--muted); counter-increment: s; }
     .steps li::before { content: counter(s); width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 600; color: var(--accent); background: var(--accent-soft); }
     .steps strong { color: var(--ink); font-weight: 600; display: block; }
 
-    /* —— Routing —— */
-    .routing-stack { display: grid; gap: 16px; }
-    .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+    /* —— Routing (settings rows: label column + controls) —— */
+    .settings { display: grid; }
+    .srow { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 48px; padding: 28px 0; border-top: 1px solid var(--line); }
+    .srow:first-child { border-top: none; padding-top: 8px; }
+    .srow-hd h2 { font-size: 15px; font-weight: 600; }
+    .srow-hd p { margin-top: 6px; font-size: 13.5px; line-height: 1.55; color: var(--muted); }
+    .turn-on { display: grid; justify-items: start; gap: 6px; margin-top: 16px; font-size: 13px; color: var(--muted); }
+    .srow-bd { display: grid; gap: 24px; align-content: start; min-width: 0; }
+    .opts { display: grid; gap: 8px; }
+    .opts.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .opts.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .opt { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-lg); cursor: pointer; transition: border-color 120ms, background 120ms; }
     .opt:hover { border-color: var(--line-strong); }
     .opt:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
-    .opt input { width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--accent); }
+    .opt:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .opt input { width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--accent-fill); }
     .opt strong { display: block; font-size: 14px; font-weight: 600; }
     .opt em { display: block; font-style: normal; font-size: 13px; color: var(--muted); margin-top: 2px; }
-    .form-stack { display: grid; gap: 20px; }
-    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .fields { display: grid; gap: 16px; max-width: 560px; }
     .field .help { font-size: 12.5px; color: var(--muted); }
+    .field.inline { grid-template-columns: auto auto 1fr; align-items: center; gap: 12px; }
+    .field.inline select { width: 160px; }
+    .suffix { position: relative; width: 140px; }
+    .suffix input { padding-right: 2.4rem; font-variant-numeric: tabular-nums; }
+    .suffix em { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-style: normal; font-size: 13px; color: var(--muted); pointer-events: none; }
     .tiers td, .tiers th { padding: 10px 14px; }
     .tiers td:first-child { width: 34%; }
-    .tiers strong { display: block; font-size: 13px; font-weight: 600; letter-spacing: 0.02em; }
+    .tiers strong { display: block; font-size: 13px; font-weight: 600; }
     .tiers small { color: var(--muted); font-size: 12.5px; }
     .tiers input { height: 32px; font: 13px var(--mono); }
-    .usage-note { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; padding: 10px 14px; border-radius: var(--r); background: var(--panel-2); border: 1px solid var(--line); font-size: 13px; color: var(--muted); }
-    .test-row { display: grid; grid-template-columns: 160px 1fr auto; gap: 8px; align-items: start; }
-    .test-row textarea { min-height: 38px; height: 38px; font-family: var(--font); font-size: 14px; }
-    .test-out { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; font-size: 14px; }
+    .test-row { display: grid; grid-template-columns: 150px minmax(0, 1fr) auto; gap: 8px; }
+    .test-row .btn { height: 36px; }
+    .test-out { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; }
     .test-out:empty { display: none; }
+    .savebar { position: sticky; bottom: 16px; z-index: 20; display: flex; align-items: center; gap: 8px; margin-top: 24px; padding: 10px 10px 10px 16px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--panel); box-shadow: var(--shadow-lg); font-size: 14px; font-weight: 500; }
+    .savebar > span { margin-right: auto; }
     .test-out code { font: 13px var(--mono); }
 
     /* —— Connect —— */
@@ -356,7 +376,7 @@
     .stepper li.on { color: var(--ink); font-weight: 500; }
     .stepper li.on .n { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
     .stepper li.done { color: var(--muted); }
-    .stepper li.done .n { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+    .stepper li.done .n { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--accent-ink); }
     .wiz-body { display: grid; gap: 20px; }
     .row-end { display: flex; gap: 0.5rem; align-items: flex-end; }
     .row-end .field { flex: 1; }
@@ -409,7 +429,7 @@
       .strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .cell:nth-child(3) { border-left: none; }
       .cell:nth-child(n+3) { border-top: 1px solid var(--line); }
-      .setup-grid { grid-template-columns: 1fr; }
+      .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .health code { display: none; }
     }
     @media (max-width: 760px) {
@@ -430,7 +450,13 @@
       .setup-bar { flex-direction: column; align-items: stretch; gap: 8px; border-bottom: none; }
       .setup-bar .utabs { border-bottom: 1px solid var(--line); }
       .setup-bar select { width: 100%; }
+      .steps { grid-template-columns: 1fr; }
+      .endpoint-strip .es-note { margin-left: 0; flex-basis: 100%; }
       .test-row { grid-template-columns: 1fr; }
+      .srow { grid-template-columns: 1fr; gap: 16px; padding: 24px 0; }
+      .opts.two, .opts.three { grid-template-columns: 1fr; }
+      .field.inline { grid-template-columns: auto 1fr; }
+      .field.inline .help { grid-column: 1 / -1; }
       .tiers thead { display: none; }
       .tiers tr { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 8px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
       .tiers tr:last-child { border-bottom: none; }
@@ -614,59 +640,84 @@
             <h1 id="routingTitle">Routing</h1>
             <p class="sub">How each request picks an account, and how the <code class="inline">-auto</code> models pick a real model.</p>
           </div>
-          <div class="actions">
-            <span class="updated" id="routingDirty"></span>
-            <button type="button" class="btn" id="routingSave" disabled><i data-ico="check" data-sm></i>Save changes</button>
-          </div>
         </div>
 
-        <div class="routing-stack">
-          <section class="box">
-            <div class="box-hd"><h2>Account strategy</h2><span class="hint">Applies to every request</span></div>
-            <div class="box-bd"><div class="opts" id="strategyOpts" role="radiogroup" aria-label="Account strategy"></div></div>
+        <div class="settings">
+          <section class="srow" aria-labelledby="sStrategy">
+            <div class="srow-hd">
+              <h2 id="sStrategy">Account strategy</h2>
+              <p>Which connected account serves each request. Applies to every request, auto or not.</p>
+            </div>
+            <div class="srow-bd"><div class="opts two" id="strategyOpts" role="radiogroup" aria-labelledby="sStrategy"></div></div>
           </section>
 
-          <section class="box">
-            <div class="box-hd"><h2>Auto router</h2><span class="hint">Complexity routing, like LiteLLM's auto router</span></div>
-            <div class="box-bd form-stack">
-              <div class="usage-note"><span>Ask for the virtual model to turn it on:</span><code class="inline">ANTHROPIC_MODEL=claude-auto</code><code class="inline">model = "codex-auto"</code><span>Responses carry <code class="inline">X-Tama-Tier</code> and <code class="inline">X-Tama-Model</code>.</span></div>
-              <div class="field"><span>Decision model</span><div class="opts" id="classifierOpts" role="radiogroup" aria-label="Decision model"></div></div>
-              <div id="clsSubscription" class="grid2">
-                <label class="field"><span>Model</span><input id="rtClsModel" type="text" spellcheck="false" placeholder="claude-haiku-4-5-20251001" /><span class="help">Runs on a connected Claude account and uses a little of its quota per new prompt.</span></label>
+          <section class="srow" aria-labelledby="sDecision">
+            <div class="srow-hd">
+              <h2 id="sDecision">Decision model</h2>
+              <p>Reads each new prompt sent to an <code class="inline">-auto</code> model and picks a tier. If it fails or is too slow, the heuristic decides.</p>
+              <div class="turn-on">
+                <span>Turn it on in the client</span>
+                <code class="inline">ANTHROPIC_MODEL=claude-auto</code>
+                <code class="inline">model = "codex-auto"</code>
               </div>
-              <div id="clsExternal" class="grid2">
-                <label class="field"><span>API format</span><select id="rtExtFormat"><option value="openai">OpenAI chat completions</option><option value="decision">Decision model (System One)</option></select><span class="help" id="rtExtFormatHelp"></span></label>
-                <label class="field"><span id="rtExtUrlLbl">Base URL</span><input id="rtExtUrl" type="url" spellcheck="false" /><span class="help" id="rtExtUrlHelp"></span></label>
+            </div>
+            <div class="srow-bd">
+              <div class="opts three" id="classifierOpts" role="radiogroup" aria-labelledby="sDecision"></div>
+              <div id="clsSubscription" class="fields">
+                <label class="field"><span>Model</span><input id="rtClsModel" type="text" spellcheck="false" placeholder="claude-haiku-4-5-20251001" aria-describedby="rtClsModelHelp" /><span class="help" id="rtClsModelHelp">Runs on a connected Claude account and uses a little of its quota per new prompt.</span></label>
+              </div>
+              <div id="clsExternal" class="fields">
+                <label class="field"><span>API format</span><select id="rtExtFormat" aria-describedby="rtExtFormatHelp"><option value="openai">OpenAI chat completions</option><option value="decision">Decision model (System One)</option></select><span class="help" id="rtExtFormatHelp"></span></label>
+                <label class="field"><span id="rtExtUrlLbl">Base URL</span><input id="rtExtUrl" type="url" spellcheck="false" aria-describedby="rtExtUrlHelp" /><span class="help" id="rtExtUrlHelp"></span></label>
                 <label class="field"><span>Model</span><input id="rtExtModel" type="text" spellcheck="false" /></label>
-                <label class="field"><span>API key</span><input id="rtExtKey" type="password" autocomplete="off" spellcheck="false" /><span class="help" id="rtExtKeyHelp"></span></label>
+                <label class="field"><span>API key</span><input id="rtExtKey" type="password" autocomplete="off" spellcheck="false" aria-describedby="rtExtKeyHelp" /><span class="help" id="rtExtKeyHelp"></span></label>
               </div>
-              <div id="clsTimeout" class="grid2">
-                <label class="field"><span>Timeout (ms)</span><input id="rtTimeout" type="number" min="200" max="15000" step="100" /><span class="help">Slower answers fall back to the heuristic.</span></label>
-              </div>
-              <div class="field">
-                <span>Tier → model</span>
-                <div class="box" style="overflow-x:auto"><table class="tbl tiers">
-                  <thead><tr><th>Tier</th><th>Claude Code</th><th>Codex</th></tr></thead>
-                  <tbody id="tierRows"></tbody>
-                </table></div>
-              </div>
-              <div class="grid2">
-                <label class="field"><span>Default tier</span><select id="rtDefaultTier"></select><span class="help">Used when a request has no readable prompt.</span></label>
-              </div>
+              <label id="clsTimeout" class="field inline">
+                <span>Timeout</span>
+                <span class="suffix"><input id="rtTimeout" type="number" min="200" max="15000" step="100" aria-describedby="rtTimeoutHelp" /><em>ms</em></span>
+                <span class="help" id="rtTimeoutHelp">Slower answers fall back to the heuristic.</span>
+              </label>
             </div>
           </section>
 
-          <section class="box">
-            <div class="box-hd"><h2>Try it</h2><span class="hint">Uses the settings on this page, saved or not</span></div>
-            <div class="box-bd">
+          <section class="srow" aria-labelledby="sTiers">
+            <div class="srow-hd">
+              <h2 id="sTiers">Tier models</h2>
+              <p>The real model each tier is sent to. Requests that name a specific model are never rewritten.</p>
+            </div>
+            <div class="srow-bd">
+              <div class="box" style="overflow-x:auto"><table class="tbl tiers">
+                <thead><tr><th>Tier</th><th>Claude Code</th><th>Codex</th></tr></thead>
+                <tbody id="tierRows"></tbody>
+              </table></div>
+              <label class="field inline">
+                <span>Default tier</span>
+                <select id="rtDefaultTier" aria-describedby="rtDefaultHelp"></select>
+                <span class="help" id="rtDefaultHelp">Used when a request has no readable prompt.</span>
+              </label>
+            </div>
+          </section>
+
+          <section class="srow" aria-labelledby="sTry">
+            <div class="srow-hd">
+              <h2 id="sTry">Try it</h2>
+              <p>Classify a sample prompt with the settings on this page, saved or not. Real responses carry <code class="inline">X-Tama-Tier</code> and <code class="inline">X-Tama-Model</code>.</p>
+            </div>
+            <div class="srow-bd">
               <div class="test-row">
                 <select id="rtTestProvider" aria-label="Provider"><option value="claude">Claude Code</option><option value="codex">Codex</option></select>
-                <textarea id="rtTestText" placeholder="Type a prompt, e.g. “refactor the auth module to use sessions”" aria-label="Sample prompt"></textarea>
-                <button type="button" class="btn" id="rtTestBtn" style="height:38px">Classify</button>
+                <input id="rtTestText" type="text" placeholder="e.g. refactor the auth module to use sessions" aria-label="Sample prompt" />
+                <button type="button" class="btn" id="rtTestBtn">Classify</button>
               </div>
               <div class="test-out" id="rtTestOut" aria-live="polite"></div>
             </div>
           </section>
+        </div>
+
+        <div class="savebar hidden" id="routingBar" role="region" aria-label="Unsaved routing changes">
+          <span id="routingDirty">You have unsaved changes</span>
+          <button type="button" class="btn secondary" id="routingDiscard">Discard</button>
+          <button type="button" class="btn" id="routingSave"><i data-ico="check" data-sm></i>Save changes</button>
         </div>
       </section>
 
@@ -679,42 +730,33 @@
           </div>
         </div>
 
-        <div class="setup-grid">
-          <div>
-            <div class="setup-bar">
-              <div class="utabs" role="tablist">
-                <button type="button" role="tab" id="tabClaude" class="active" aria-selected="true" data-tab="claude"><span class="pv claude" aria-hidden="true"><i data-ico="claude"></i></span>Claude Code</button>
-                <button type="button" role="tab" id="tabCodex" aria-selected="false" data-tab="codex"><span class="pv codex" aria-hidden="true"><i data-ico="codex"></i></span>Codex</button>
-              </div>
-              <select id="setupKey" aria-label="API key"></select>
-            </div>
-            <div class="code">
-              <div class="code-hd"><span id="setupFile">shell</span><button type="button" class="btn" id="copySetup"><i data-ico="copy" data-sm></i>Copy</button></div>
-              <pre id="setupSnippet" tabindex="0"></pre>
-            </div>
-          </div>
-
-          <div class="side-stack">
-            <section class="box">
-              <div class="box-hd"><h2>Endpoint</h2><span class="chip off" id="setupHealth">—</span></div>
-              <div class="box-bd" style="display:grid;gap:8px">
-                <div class="endpoint-row"><code id="setupUrl">—</code><button type="button" class="icon-btn" id="copySetupUrl" aria-label="Copy endpoint URL" title="Copy"></button></div>
-                <p class="hint">Set <code class="inline">PUBLIC_URL</code> on the server to change this.</p>
-              </div>
-            </section>
-            <section class="box">
-              <div class="box-hd"><h2>How it works</h2></div>
-              <div class="box-bd">
-                <ol class="steps">
-                  <li><div><strong>Connect accounts</strong>Sign in to each Claude or ChatGPT subscription once.</div></li>
-                  <li><div><strong>Create an API key</strong>One per machine. Pick it above to fill the snippet.</div></li>
-                  <li><div><strong>Paste the snippet</strong>Add it to your shell profile or Codex config, then restart the CLI.</div></li>
-                  <li><div><strong>Code as usual</strong>Requests go to the account with the most quota left and fail over on 429s.</div></li>
-                </ol>
-              </div>
-            </section>
-          </div>
+        <div class="endpoint-strip">
+          <span class="es-lbl">Endpoint</span>
+          <code id="setupUrl">—</code>
+          <button type="button" class="icon-btn" id="copySetupUrl" aria-label="Copy endpoint URL" title="Copy"></button>
+          <span class="chip off" id="setupHealth">—</span>
+          <span class="hint es-note">Set <code class="inline">PUBLIC_URL</code> on the server to change it.</span>
         </div>
+
+        <div class="setup-bar">
+          <div class="utabs" role="tablist">
+            <button type="button" role="tab" id="tabClaude" class="active" aria-selected="true" data-tab="claude"><span class="pv claude" aria-hidden="true"><i data-ico="claude"></i></span>Claude Code</button>
+            <button type="button" role="tab" id="tabCodex" aria-selected="false" data-tab="codex"><span class="pv codex" aria-hidden="true"><i data-ico="codex"></i></span>Codex</button>
+          </div>
+          <select id="setupKey" aria-label="API key"></select>
+        </div>
+        <div class="code">
+          <div class="code-hd"><span id="setupFile">shell</span><button type="button" class="btn" id="copySetup"><i data-ico="copy" data-sm></i>Copy</button></div>
+          <pre id="setupSnippet" tabindex="0"></pre>
+        </div>
+
+        <h2 class="section-h">How it works</h2>
+        <ol class="steps">
+          <li><div><strong>Connect accounts</strong>Sign in to each Claude or ChatGPT subscription once.</div></li>
+          <li><div><strong>Create an API key</strong>One per machine. Pick it above to fill the snippet.</div></li>
+          <li><div><strong>Paste the snippet</strong>Add it to your shell profile or Codex config, then restart the CLI.</div></li>
+          <li><div><strong>Code as usual</strong>Requests go to an account by your routing strategy and fail over on 429s.</div></li>
+        </ol>
       </section>
     </main>
   </div>
@@ -999,6 +1041,8 @@
   }
 
   /* —— Accounts —— */
+  const REAUTH = "color-mix(in srgb, var(--danger) 45%, var(--track))";
+
   function renderStats() {
     const f = (state.status && state.status.fleet) || {};
     const total = state.accounts.length;
@@ -1021,7 +1065,10 @@
       <div class="cell">
         <div class="cell-lbl">Fleet health</div>
         <div class="cell-val">${f.ready ?? 0}<small>of ${total} ready</small></div>
-        <div class="stack-bar">${seg(f.ready, "var(--accent)")}${seg(f.low, "var(--meter-warn)")}${seg(f.exhausted, "var(--danger)")}${seg(f.reauth, "var(--danger)")}${seg(f.disabled, "var(--line-strong)")}</div>
+        <div class="stack-bar">${seg(f.ready, "var(--accent)")}${seg(f.low, "var(--meter-warn)")}${seg(f.exhausted, "var(--danger)")}${seg(f.reauth, REAUTH)}${seg(f.disabled, "var(--line-strong)")}</div>
+        <div class="legend">${[["ready", f.ready, "var(--accent)"], ["low", f.low, "var(--meter-warn)"], ["exhausted", f.exhausted, "var(--danger)"],
+          ["need reconnect", f.reauth, REAUTH], ["paused", f.disabled, "var(--line-strong)"]]
+          .filter(([, n]) => n).map(([label, n, c]) => `<span><span class="dot" style="color:${c}"></span>${n} ${label}</span>`).join("")}</div>
       </div>
       ${strategy() === "usage-based" ? `<div class="cell">
         <div class="cell-lbl">Next request goes to</div>
@@ -1202,7 +1249,7 @@
       return;
     }
     el.innerHTML = `<div class="box" style="overflow-x:auto"><table class="tbl">
-      <thead><tr><th>Name</th><th>Key</th><th>Created</th><th class="end"><span class="sr-only">Actions</span></th></tr></thead>
+      <thead><tr><th style="width:26%">Name</th><th>Key</th><th style="width:150px">Created</th><th class="end" style="width:56px"><span class="sr-only">Actions</span></th></tr></thead>
       <tbody>${keys.map((k) => {
         const id = escapeHtml(k.id);
         const shown = state.revealed.has(k.id);
@@ -1400,10 +1447,14 @@
   }
 
   function updateRoutingDirty() {
-    const dirty = routingDirty();
-    $("routingSave").disabled = !dirty;
-    $("routingDirty").textContent = dirty ? "Unsaved changes" : "";
+    $("routingBar").classList.toggle("hidden", !routingDirty());
   }
+
+  $("routingDiscard").onclick = () => {
+    state.routingDraft = clone(state.routing.settings);
+    $("rtExtKey").value = "";
+    renderRouting(true);
+  };
 
   function routingPayload() {
     const p = clone(state.routingDraft);
@@ -1456,7 +1507,7 @@
       out.innerHTML = `<span class="msg err">${escapeHtml(e.message)}</span>`;
     } finally { setBusy(btn, false); }
   };
-  $("rtTestText").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) $("rtTestBtn").click(); });
+  $("rtTestText").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("rtTestBtn").click(); } });
 
   /* —— Data —— */
   async function loadAll() {
