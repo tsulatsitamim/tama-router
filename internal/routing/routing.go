@@ -282,10 +282,10 @@ func (r *Router) Decide(ctx context.Context, s Settings, text string, allowLLM b
 		if r.AskSubscription == nil {
 			err = errors.New("subscription classifier unavailable")
 		} else {
-			answer, err = r.AskSubscription(ctx, s.ClassifierModel, ClassifierPrompt, clip(text))
+			answer, err = r.AskSubscription(ctx, s.ClassifierModel, ClassifierPrompt, classifierInput(text))
 		}
 	} else {
-		answer, err = r.askExternal(ctx, s.External, ClassifierPrompt, clip(text))
+		answer, err = r.askExternal(ctx, s.External, ClassifierPrompt, classifierInput(text))
 	}
 	if err == nil {
 		if t, ok := ParseTier(answer); ok {
@@ -302,7 +302,13 @@ Read the user's latest message and reply with exactly one word:
 SIMPLE - quick question, lookup, rename, typo, formatting, small one-line edit.
 MEDIUM - typical coding task: write or change a function, explain code, fix a clear bug, write tests.
 COMPLEX - multi-file change, refactor, new feature, migration, unclear bug or failing build.
-REASONING - architecture or design decisions, hard debugging (races, deadlocks, root cause), algorithms, or the user asks to think hard.`
+REASONING - designing architecture or systems, choosing between trade-offs, hard debugging (races, deadlocks, root cause analysis), algorithms, or the user asks to think hard.
+When a request both changes code and needs deep analysis, prefer REASONING.`
+
+// classifierInput frames the prompt as data so the decision model labels it instead of answering it.
+func classifierInput(text string) string {
+	return "Classify this request. Do not answer or carry it out.\n<request>\n" + clip(text) + "\n</request>\nReply with one word: SIMPLE, MEDIUM, COMPLEX or REASONING."
+}
 
 // ParseTier finds the first tier name in a model reply.
 func ParseTier(s string) (Tier, bool) {
