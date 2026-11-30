@@ -1,5 +1,7 @@
 # tama-router: self-hosted Claude Code & Codex load balancer
 
+[![Docker Hub](https://img.shields.io/docker/v/tsulatsitamim/tama-router?label=docker&sort=semver)](https://hub.docker.com/r/tsulatsitamim/tama-router) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
 **Run Claude Code and OpenAI Codex across several Claude and ChatGPT subscriptions from one endpoint you host yourself.** tama-router signs in to each account with OAuth, tracks the 5-hour and weekly limits, and sends every request to the best account. When one plan runs out, your coding session keeps going on the next one.
 
 A **self-hosted, open-source alternative to [AutoRouter](https://autorouter.com)**. It's a single Go binary with SQLite, ships as a Docker image, has no account to create, and nothing leaves your server except the calls to Anthropic and OpenAI.
@@ -36,11 +38,19 @@ AutoRouter is a polished hosted product. tama-router is for people who want the 
 
 ## Quick start
 
+Run the published image ([Docker Hub](https://hub.docker.com/r/tsulatsitamim/tama-router), `linux/amd64` and `linux/arm64`):
+
 ```bash
-git clone https://github.com/tsulatsitamim/tama-router.git
-cd tama-router
-export ADMIN_TOKEN="$(openssl rand -hex 24)"   # keep this, it's your admin password
-docker compose up -d --build
+export ADMIN_TOKEN="$(openssl rand -hex 24)"
+echo "$ADMIN_TOKEN"   # save this: it's your admin password
+
+docker run -d --name tama-router \
+  -p 8080:8080 \
+  -e ADMIN_TOKEN="$ADMIN_TOKEN" \
+  -e PUBLIC_URL="http://localhost:8080" \
+  -v tama-data:/app/data \
+  --restart unless-stopped \
+  tsulatsitamim/tama-router:latest
 ```
 
 Open `http://localhost:8080`, sign in with `ADMIN_TOKEN`, then:
@@ -49,7 +59,7 @@ Open `http://localhost:8080`, sign in with `ADMIN_TOKEN`, then:
 2. **Create an API key** (Keys → Create key). Use one per machine.
 3. **Copy the snippet** (Setup) into your shell or Codex config.
 
-Without Docker: `go run ./cmd/tama-router` (Go 1.22+).
+From source: `docker compose up -d --build` in a clone of this repo, or `go run ./cmd/tama-router` (Go 1.22+).
 
 ## Configuration
 

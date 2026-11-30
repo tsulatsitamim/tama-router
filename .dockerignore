@@ -4,3 +4,9 @@ data
 .env
 .DS_Store
 /tmp
+.taste-skill
+docs
+.cursor
+.agents
+.impeccable
+assets
