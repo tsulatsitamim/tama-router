@@ -1,0 +1,1710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <title>tama-router</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%237624F4'/%3E%3Cpath d='M7 16h7l6-6h5M14 16l6 6h5' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <script>
+    /* apply saved theme before paint to avoid a flash */
+    try { const t = localStorage.getItem("tama-theme"); if (t) document.documentElement.dataset.theme = t; } catch {}
+  </script>
+  <style>
+    @font-face { font-family: "Plus Jakarta Sans"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("/fonts/plus-jakarta-sans-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+    @font-face { font-family: "Plus Jakarta Sans"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("/fonts/plus-jakarta-sans-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+    @font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/ibm-plex-mono-400-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+    /* —— Tokens —— */
+    :root {
+      --bg: #FCFCFE;
+      --panel: #FFFFFF;
+      --panel-2: #F7F7F9;
+      --hover: rgb(3 8 10 / 0.04);
+      --ink: #03080A;
+      --ink-2: #2B3033;
+      --muted: #505456;
+      --faint: #8B8F92;
+      --line: rgb(3 8 10 / 0.08);
+      --line-strong: rgb(3 8 10 / 0.16);
+      --track: rgb(3 8 10 / 0.07);
+      --accent: #7624F4;
+      --accent-hover: #6519DB;
+      --accent-ink: #FFFFFF;
+      --accent-soft: rgb(118 36 244 / 0.08);
+      --ok: #15803D;
+      --ok-soft: rgb(22 163 74 / 0.1);
+      --warn: #A16207;
+      --warn-soft: rgb(202 138 4 / 0.12);
+      --meter-warn: #D99A06;
+      --danger: #DC2626;
+      --danger-soft: rgb(220 38 38 / 0.08);
+      --claude: #C7613F;
+      --codex: #03080A;
+      --shadow-lg: 0 16px 40px -12px rgb(3 8 10 / 0.18), 0 2px 6px -2px rgb(3 8 10 / 0.06);
+      --code-bg: #0B0F12;
+      --font: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+      --r: 6px;
+      --r-lg: 8px;
+      color-scheme: light;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #03080A; --panel: #070C0E; --panel-2: #0B1013; --hover: rgb(252 252 254 / 0.05);
+        --ink: #FCFCFE; --ink-2: #D5D7D9; --muted: #9EA2A5; --faint: #63686B;
+        --line: rgb(252 252 254 / 0.08); --line-strong: rgb(252 252 254 / 0.18); --track: rgb(252 252 254 / 0.08);
+        --accent: #9A6BFF; --accent-hover: #AC86FF; --accent-ink: #FFFFFF; --accent-soft: rgb(154 107 255 / 0.14);
+        --ok: #4ADE80; --ok-soft: rgb(74 222 128 / 0.1); --warn: #FACC15; --warn-soft: rgb(250 204 21 / 0.1); --meter-warn: #EAB308;
+        --danger: #F87171; --danger-soft: rgb(248 113 113 / 0.1);
+        --claude: #E07A55; --codex: #FCFCFE;
+        --shadow-lg: 0 20px 48px -12px rgb(0 0 0 / 0.7);
+        --code-bg: #0B1013;
+        color-scheme: dark;
+      }
+    }
+    :root[data-theme="dark"] {
+      --bg: #03080A; --panel: #070C0E; --panel-2: #0B1013; --hover: rgb(252 252 254 / 0.05);
+      --ink: #FCFCFE; --ink-2: #D5D7D9; --muted: #9EA2A5; --faint: #63686B;
+      --line: rgb(252 252 254 / 0.08); --line-strong: rgb(252 252 254 / 0.18); --track: rgb(252 252 254 / 0.08);
+      --accent: #9A6BFF; --accent-hover: #AC86FF; --accent-ink: #FFFFFF; --accent-soft: rgb(154 107 255 / 0.14);
+      --ok: #4ADE80; --ok-soft: rgb(74 222 128 / 0.1); --warn: #FACC15; --warn-soft: rgb(250 204 21 / 0.1); --meter-warn: #EAB308;
+      --danger: #F87171; --danger-soft: rgb(248 113 113 / 0.1);
+      --claude: #E07A55; --codex: #FCFCFE;
+      --shadow-lg: 0 20px 48px -12px rgb(0 0 0 / 0.7);
+      --code-bg: #0B1013;
+      color-scheme: dark;
+    }
+
+    /* —— Base —— */
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; font: 14px/1.5 var(--font); color: var(--ink); background: var(--bg); -webkit-font-smoothing: antialiased; }
+    ::selection { background: var(--accent-soft); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+    .hidden { display: none !important; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); border: 0; }
+    a { color: inherit; }
+    h1, h2, h3, p { margin: 0; }
+    svg.i { width: 16px; height: 16px; flex: 0 0 auto; display: block; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+    svg.i.sm { width: 14px; height: 14px; }
+    .mono { font-family: var(--mono); }
+    code.inline { font: 12.5px var(--mono); padding: 1px 5px; border-radius: 4px; background: var(--hover); border: 1px solid var(--line); }
+
+    /* —— Controls —— */
+    input, select, textarea, button { font: inherit; color: inherit; }
+    input, select, textarea {
+      width: 100%; height: 36px; padding: 0 0.75rem;
+      background: transparent; border: 1px solid var(--line); border-radius: var(--r);
+      transition: border-color 120ms, box-shadow 120ms;
+    }
+    select { background: var(--bg); }
+    textarea { height: auto; min-height: 96px; padding: 0.6rem 0.75rem; resize: vertical; font: 12.5px/1.55 var(--mono); }
+    input::placeholder, textarea::placeholder { color: var(--faint); }
+    input:hover, select:hover, textarea:hover { border-color: var(--line-strong); }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+      height: 32px; padding: 0 12px; border: 1px solid transparent; border-radius: var(--r);
+      background: var(--accent); color: var(--accent-ink);
+      font-weight: 500; font-size: 14px; white-space: nowrap; text-decoration: none; cursor: pointer; user-select: none;
+      transition: background 120ms, border-color 120ms, color 120ms;
+    }
+    .btn:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn.secondary { background: var(--bg); color: var(--ink); border-color: var(--line); }
+    .btn.secondary:hover:not(:disabled) { background: var(--hover); border-color: var(--line-strong); }
+    .btn.ghost { background: transparent; color: var(--muted); }
+    .btn.ghost:hover:not(:disabled) { background: var(--hover); color: var(--ink); }
+    .btn.danger { background: var(--danger); color: #fff; }
+    .btn.danger:hover:not(:disabled) { background: color-mix(in srgb, var(--danger) 88%, black); }
+    .btn.lg { height: 38px; padding: 0 16px; }
+    .btn.block { width: 100%; }
+    .icon-btn { display: inline-grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 1px solid transparent; border-radius: var(--r); background: transparent; color: var(--muted); cursor: pointer; transition: background 120ms, color 120ms; }
+    .icon-btn:hover:not(:disabled) { background: var(--hover); color: var(--ink); }
+    .icon-btn.danger:hover:not(:disabled) { background: var(--danger-soft); color: var(--danger); }
+    .icon-btn.bordered { border-color: var(--line); }
+    .icon-btn.ok { color: var(--ok); }
+    .spinner { width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin 0.7s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .switch { position: relative; width: 32px; height: 18px; padding: 0; flex: 0 0 auto; border: none; border-radius: 999px; background: var(--line-strong); cursor: pointer; transition: background 160ms; }
+    .switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.25); transition: transform 160ms cubic-bezier(0.3, 0.7, 0.4, 1); }
+    .switch[aria-checked="true"] { background: var(--accent); }
+    .switch[aria-checked="true"]::after { transform: translateX(14px); }
+    .switch:disabled { opacity: 0.5; cursor: wait; }
+
+    .field { display: grid; gap: 0.4rem; }
+    .field > span { font-size: 13px; font-weight: 500; color: var(--ink-2); }
+    .msg { font-size: 13px; }
+    .msg.err { color: var(--danger); white-space: pre-wrap; }
+    .msg:empty { display: none; }
+
+    .chip { display: inline-flex; align-items: center; gap: 0.3rem; height: 20px; padding: 0 6px; border-radius: 4px; font-size: 12px; font-weight: 500; line-height: 1; white-space: nowrap; border: 1px solid transparent; }
+    .chip.ok { color: var(--ok); background: var(--ok-soft); border-color: color-mix(in srgb, var(--ok) 22%, transparent); }
+    .chip.warn { color: var(--warn); background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 25%, transparent); }
+    .chip.out { color: var(--danger); background: var(--danger-soft); border-color: color-mix(in srgb, var(--danger) 22%, transparent); }
+    .chip.off { color: var(--muted); background: var(--hover); border-color: var(--line); }
+    .chip.accent { color: var(--accent); background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 25%, transparent); }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: 0 0 auto; }
+
+    /* —— Header —— */
+    .top { position: sticky; top: 0; z-index: 50; height: 56px; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+    .top-inner { max-width: 1280px; height: 100%; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; gap: 1.5rem; }
+    .brand { display: flex; align-items: center; gap: 0.55rem; text-decoration: none; font-weight: 600; font-size: 16px; letter-spacing: -0.02em; }
+    .brand-mark { width: 26px; height: 26px; border-radius: 7px; background: var(--accent); color: #fff; display: grid; place-items: center; flex: 0 0 auto; }
+    .brand-mark svg { width: 15px; height: 15px; stroke-width: 2.5; }
+    .nav { display: flex; align-items: stretch; gap: 0.25rem; height: 100%; margin-left: 0.5rem; }
+    .nav a { position: relative; display: flex; align-items: center; gap: 0.4rem; padding: 0 0.6rem; color: var(--muted); text-decoration: none; font-size: 14px; white-space: nowrap; transition: color 120ms; }
+    .nav a:hover { color: var(--ink); }
+    .nav a.active { color: var(--ink); font-weight: 500; }
+    .nav a.active::after { content: ""; position: absolute; left: 0.6rem; right: 0.6rem; bottom: -1px; height: 2px; border-radius: 2px; background: var(--accent); }
+    .nav .count { font-size: 12px; color: var(--faint); font-variant-numeric: tabular-nums; }
+    .top-right { margin-left: auto; display: flex; align-items: center; gap: 0.5rem; }
+    .health { display: inline-flex; align-items: center; gap: 0.45rem; height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: var(--r); font-size: 13px; color: var(--muted); max-width: 280px; }
+    .health .dot { color: var(--faint); }
+    .health.ok .dot { color: #22C55E; box-shadow: 0 0 0 3px rgb(34 197 94 / 0.18); }
+    .health.out .dot { color: var(--danger); }
+    .health code { font: 12.5px var(--mono); color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .wrap { max-width: 1280px; margin: 0 auto; padding: 28px 24px 64px; }
+    .page-hd { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 20px; }
+    .page-hd h1 { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+    .page-hd .sub { margin-top: 2px; color: var(--muted); font-size: 14px; }
+    .page-hd .actions { display: flex; gap: 0.5rem; align-items: center; }
+    .updated { font-size: 13px; color: var(--faint); margin-right: 0.25rem; }
+    .back { display: inline-flex; align-items: center; gap: 0.35rem; margin-bottom: 12px; color: var(--muted); text-decoration: none; font-size: 13px; }
+    .back:hover { color: var(--ink); }
+
+    .box { border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--panel); }
+    .box-hd { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 14px 20px; border-bottom: 1px solid var(--line); }
+    .box-hd h2 { font-size: 15px; font-weight: 600; }
+    .box-bd { padding: 20px; }
+    .hint { font-size: 13px; color: var(--muted); }
+
+    /* —— Underline tabs —— */
+    .utabs { display: flex; align-items: stretch; gap: 0.25rem; border-bottom: 1px solid var(--line); margin-bottom: 16px; overflow-x: auto; }
+    .utabs button { position: relative; display: inline-flex; align-items: center; gap: 0.45rem; height: 40px; padding: 0 14px; border: none; background: transparent; color: var(--muted); font-size: 14px; cursor: pointer; white-space: nowrap; }
+    .utabs button:hover { color: var(--ink); }
+    .utabs button.active { color: var(--accent); font-weight: 500; }
+    .utabs button.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--accent); }
+    .utabs .n { font-size: 13px; color: var(--faint); font-variant-numeric: tabular-nums; }
+    .utabs button.active .n { color: inherit; opacity: 0.7; }
+
+    /* —— Stat strip —— */
+    .strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--panel); margin-bottom: 24px; }
+    .cell { padding: 14px 18px 16px; display: grid; gap: 6px; align-content: start; min-width: 0; }
+    .cell + .cell { border-left: 1px solid var(--line); }
+    .cell-lbl { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 0.35rem; }
+    .cell-val { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; font-variant-numeric: tabular-nums; }
+    .cell-val small { font-size: 13px; font-weight: 400; color: var(--muted); margin-left: 0.3rem; letter-spacing: 0; }
+    .stack-bar { display: flex; height: 6px; gap: 2px; border-radius: 3px; overflow: hidden; background: var(--track); margin-top: 4px; }
+    .stack-bar > i { display: block; height: 100%; }
+    .legend { display: flex; flex-wrap: wrap; gap: 0.2rem 0.75rem; font-size: 12.5px; color: var(--muted); }
+    .legend span { display: inline-flex; align-items: center; gap: 0.35rem; }
+    .route { display: flex; align-items: center; gap: 0.5rem; font-size: 14px; min-width: 0; }
+    .route .arrow { color: var(--faint); }
+    .route b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .route .none { color: var(--danger); }
+    .route .muted { color: var(--faint); }
+
+    /* —— Meter (signature) —— */
+    .bar {
+      --c: var(--accent);
+      position: relative; height: 8px; flex: 1; min-width: 60px;
+      background: var(--track); border-radius: 2px; overflow: hidden;
+      -webkit-mask: repeating-linear-gradient(90deg, #000 0 calc(5% - 2px), transparent calc(5% - 2px) 5%);
+      mask: repeating-linear-gradient(90deg, #000 0 calc(5% - 2px), transparent calc(5% - 2px) 5%);
+    }
+    .bar > i { position: absolute; inset: 0 auto 0 0; background: var(--c); transform-origin: left; }
+    .bar.thin { height: 6px; }
+    .lv-low { --c: var(--meter-warn); }
+    .lv-out { --c: var(--danger); }
+    .lv-none > i { display: none; }
+    .animate .bar > i { animation: grow 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+    @keyframes grow { from { transform: scaleX(0); } }
+    .meter { display: flex; align-items: center; gap: 0.6rem; min-width: 0; }
+    .meter .k { width: 1.6em; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .meter .pct { width: 3.2em; text-align: right; font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; }
+    .meter .pct.none { color: var(--faint); font-weight: 400; }
+
+    /* —— Provider mark —— */
+    .pv { width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; flex: 0 0 auto; color: #fff; }
+    .pv svg { width: 13px; height: 13px; stroke-width: 2.2; }
+    .pv.claude { background: var(--claude); }
+    .pv.codex { background: var(--codex); color: var(--bg); }
+    .pv.lg { width: 36px; height: 36px; border-radius: 9px; }
+    .pv.lg svg { width: 19px; height: 19px; }
+
+    /* —— Account cards (list like a model catalog) —— */
+    .list { display: grid; gap: 8px; }
+    .card { border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--panel); padding: 16px 20px; display: grid; gap: 12px; transition: border-color 120ms; }
+    .card:hover { border-color: var(--line-strong); }
+    .card.off .card-meters, .card.off .card-title > .pv { opacity: 0.5; }
+    .card-top { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
+    .card-title { display: flex; align-items: center; gap: 0.5rem; min-width: 0; flex: 1; flex-wrap: wrap; }
+    .card-title .name { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .card-tools { display: flex; align-items: center; gap: 2px; flex: 0 0 auto; }
+    .card-tools .switch { margin-right: 8px; }
+    .card-meters { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 32px; }
+    .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; font-size: 13.5px; color: var(--muted); }
+    .meta > span { display: inline-flex; align-items: center; gap: 0.35rem; }
+    .meta > span + span::before { content: ""; width: 1px; height: 13px; background: var(--line-strong); margin: 0 10px; }
+    .meta .email { font-family: var(--mono); font-size: 12.5px; color: var(--ink-2); }
+    .rename-input { height: 30px; padding: 0 0.5rem; font-weight: 600; font-size: 15px; max-width: 16rem; }
+
+    .empty { padding: 56px 24px; text-align: center; display: grid; justify-items: center; gap: 0.35rem; border: 1px dashed var(--line-strong); border-radius: var(--r-lg); }
+    .empty .em-ico { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); margin-bottom: 0.5rem; }
+    .empty .em-ico svg { width: 19px; height: 19px; }
+    .empty strong { font-size: 15px; font-weight: 600; }
+    .empty p { color: var(--muted); font-size: 14px; max-width: 40ch; }
+    .empty .btn { margin-top: 0.75rem; }
+
+    .skel { height: 12px; border-radius: 4px; background: linear-gradient(90deg, var(--track) 0%, var(--hover) 50%, var(--track) 100%) 0 0 / 200% 100%; animation: shimmer 1.2s linear infinite; }
+    @keyframes shimmer { to { background-position: -200% 0; } }
+
+    .callout { display: flex; align-items: center; gap: 0.75rem; padding: 10px 14px; margin-bottom: 20px; border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent); border-radius: var(--r-lg); background: var(--accent-soft); font-size: 14px; color: var(--ink-2); }
+    .callout svg { color: var(--accent); }
+    .callout.danger { border-color: color-mix(in srgb, var(--danger) 30%, transparent); background: var(--danger-soft); }
+    .callout.danger svg { color: var(--danger); }
+    .card.reauth { border-color: color-mix(in srgb, var(--danger) 35%, var(--line)); }
+    .card-alert { display: flex; align-items: center; gap: 0.6rem; padding: 8px 8px 8px 12px; border-radius: var(--r); background: var(--danger-soft); color: var(--ink-2); font-size: 13.5px; }
+    .card-alert > svg { color: var(--danger); }
+    .card-alert span { flex: 1; min-width: 0; }
+    .card-alert .btn { flex: 0 0 auto; }
+    .callout .btn { margin-left: auto; }
+
+    /* —— Keys table —— */
+    .tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .tbl th { text-align: left; font-weight: 500; font-size: 13px; color: var(--muted); padding: 10px 20px; border-bottom: 1px solid var(--line); background: var(--panel-2); white-space: nowrap; }
+    .tbl th:first-child { border-top-left-radius: var(--r-lg); }
+    .tbl th:last-child { border-top-right-radius: var(--r-lg); }
+    .tbl td { padding: 12px 20px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+    .tbl tr:last-child td { border-bottom: none; }
+    .tbl tbody tr { transition: background 120ms; }
+    .tbl tbody tr:hover { background: var(--hover); }
+    .tbl tr.fresh { animation: flash 1.8s ease-out; }
+    @keyframes flash { from { background: var(--accent-soft); } }
+    .tbl .kname { font-weight: 500; }
+    .tbl .date { color: var(--muted); white-space: nowrap; }
+    .tbl .end { text-align: right; width: 1%; white-space: nowrap; }
+    .secret { display: inline-flex; align-items: center; gap: 2px; max-width: 100%; min-width: 0; }
+    .secret code { font: 13px var(--mono); color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+    .secret .icon-btn { width: 26px; height: 26px; }
+    .keybox { display: flex; align-items: center; gap: 0.5rem; padding: 6px 6px 6px 12px; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel-2); }
+    .keybox code { flex: 1; min-width: 0; font: 13px var(--mono); word-break: break-all; }
+
+    /* —— Setup —— */
+    .setup-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; align-items: start; }
+    .setup-bar { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--line); margin-bottom: 16px; }
+    .setup-bar .utabs { border-bottom: none; margin-bottom: 0; }
+    .setup-bar select { width: 220px; height: 32px; margin-bottom: 6px; }
+    .code { border-radius: var(--r-lg); background: var(--code-bg); border: 1px solid var(--line); overflow: hidden; }
+    .code-hd { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; height: 40px; padding: 0 8px 0 14px; border-bottom: 1px solid rgb(255 255 255 / 0.07); font: 12.5px var(--mono); color: #8B949E; }
+    .code-hd .btn { height: 28px; padding: 0 10px; font-size: 13px; background: rgb(255 255 255 / 0.06); color: #D7DCE1; border-color: rgb(255 255 255 / 0.1); }
+    .code-hd .btn:hover:not(:disabled) { background: rgb(255 255 255 / 0.12); }
+    .code pre { margin: 0; padding: 14px 16px 16px; overflow-x: auto; font: 13px/1.7 var(--mono); color: #E2E6EA; }
+    .t-c { color: #6E7781; }
+    .t-k { color: #C4A5FF; }
+    .t-p { color: #8CC8FF; }
+    .t-s { color: #A6E3B8; }
+    .side-stack { display: grid; gap: 16px; }
+    .endpoint-row { display: flex; align-items: center; gap: 0.25rem; padding: 6px 6px 6px 12px; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel-2); }
+    .endpoint-row code { flex: 1; min-width: 0; font: 13px var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; counter-reset: s; }
+    .steps li { display: grid; grid-template-columns: 22px 1fr; gap: 0.7rem; font-size: 13.5px; color: var(--muted); counter-increment: s; }
+    .steps li::before { content: counter(s); width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 600; color: var(--accent); background: var(--accent-soft); }
+    .steps strong { color: var(--ink); font-weight: 600; display: block; }
+
+    /* —— Routing —— */
+    .routing-stack { display: grid; gap: 16px; }
+    .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+    .opt { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-lg); cursor: pointer; transition: border-color 120ms, background 120ms; }
+    .opt:hover { border-color: var(--line-strong); }
+    .opt:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+    .opt input { width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--accent); }
+    .opt strong { display: block; font-size: 14px; font-weight: 600; }
+    .opt em { display: block; font-style: normal; font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .form-stack { display: grid; gap: 20px; }
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .field .help { font-size: 12.5px; color: var(--muted); }
+    .tiers td, .tiers th { padding: 10px 14px; }
+    .tiers td:first-child { width: 34%; }
+    .tiers strong { display: block; font-size: 13px; font-weight: 600; letter-spacing: 0.02em; }
+    .tiers small { color: var(--muted); font-size: 12.5px; }
+    .tiers input { height: 32px; font: 13px var(--mono); }
+    .usage-note { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; padding: 10px 14px; border-radius: var(--r); background: var(--panel-2); border: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+    .test-row { display: grid; grid-template-columns: 160px 1fr auto; gap: 8px; align-items: start; }
+    .test-row textarea { min-height: 38px; height: 38px; font-family: var(--font); font-size: 14px; }
+    .test-out { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; font-size: 14px; }
+    .test-out:empty { display: none; }
+    .test-out code { font: 13px var(--mono); }
+
+    /* —— Connect —— */
+    .providers { display: grid; gap: 8px; max-width: 760px; }
+    .provider { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; padding: 16px 20px; text-align: left; cursor: pointer; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg); transition: border-color 120ms, background 120ms; }
+    .provider:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
+    .provider strong { display: block; font-size: 16px; font-weight: 600; }
+    .provider em { display: block; font-style: normal; color: var(--muted); font-size: 14px; margin-top: 1px; }
+    .provider .go { color: var(--faint); }
+    .provider:hover .go { color: var(--accent); }
+    .wiz { max-width: 760px; }
+    .stepper { display: flex; align-items: center; gap: 0.5rem; padding: 0; margin: 0 0 24px; list-style: none; flex-wrap: wrap; }
+    .stepper li { display: flex; align-items: center; gap: 0.45rem; font-size: 13.5px; color: var(--faint); }
+    .stepper li + li::before { content: ""; width: 28px; height: 1px; background: var(--line-strong); }
+    .stepper .n { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 600; border: 1px solid var(--line-strong); }
+    .stepper li.on { color: var(--ink); font-weight: 500; }
+    .stepper li.on .n { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+    .stepper li.done { color: var(--muted); }
+    .stepper li.done .n { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+    .wiz-body { display: grid; gap: 20px; }
+    .row-end { display: flex; gap: 0.5rem; align-items: flex-end; }
+    .row-end .field { flex: 1; }
+    .row-end .btn { height: 36px; }
+    .linkbox { display: flex; align-items: center; gap: 0.5rem; padding: 6px 6px 6px 12px; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel-2); }
+    .wiz-body > *, .wiz-step > * { min-width: 0; }
+    .linkbox a:not(.btn) { flex: 1; min-width: 0; font: 12.5px var(--mono); color: var(--accent); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .linkbox a:not(.btn):hover { text-decoration: underline; }
+    .wiz-step { display: grid; gap: 8px; }
+    .wiz-step h3 { font-size: 14px; font-weight: 600; }
+    .wiz-actions { display: flex; gap: 0.5rem; }
+
+    /* —— Login —— */
+    .login { min-height: 100vh; display: grid; place-items: center; padding: 2rem 1rem; background: var(--bg); }
+    .login-card { width: min(400px, 100%); text-align: center; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); padding: 32px 28px 24px; box-shadow: var(--shadow-lg); }
+    .login-card .brand-mark { width: 40px; height: 40px; border-radius: 10px; margin: 0 auto 16px; }
+    .login-card .brand-mark svg { width: 22px; height: 22px; }
+    .login-card h1 { font-size: 18px; font-weight: 600; }
+    .login-card .lede { margin: 4px 0 24px; color: var(--muted); font-size: 14px; }
+    .login-card form { display: grid; gap: 14px; text-align: left; }
+    .pw { position: relative; }
+    .pw input { padding-right: 2.5rem; font-family: var(--mono); }
+    .pw .icon-btn { position: absolute; right: 3px; top: 3px; }
+    .login-foot { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+
+    /* —— Toast & modal —— */
+    .toasts { position: fixed; bottom: 20px; right: 20px; z-index: 1000; display: grid; gap: 8px; justify-items: end; pointer-events: none; max-width: calc(100vw - 40px); }
+    .toast { pointer-events: auto; display: flex; align-items: center; gap: 0.6rem; min-width: 260px; padding: 12px 10px 12px 14px; border-radius: var(--r-lg); background: var(--panel); color: var(--ink); border: 1px solid var(--line); box-shadow: var(--shadow-lg); font-size: 14px; font-weight: 500; animation: toast-in 200ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+    .toast > span:nth-child(2) { flex: 1; }
+    .toast .ti { color: var(--ok); }
+    .toast.err .ti { color: var(--danger); }
+    .toast .icon-btn { width: 24px; height: 24px; }
+    @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
+    .backdrop { position: fixed; inset: 0; z-index: 900; display: grid; place-items: center; padding: 1rem; background: rgb(3 8 10 / 0.5); animation: fade 140ms ease-out; }
+    @keyframes fade { from { opacity: 0; } }
+    .modal { width: min(460px, 100%); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow-lg); animation: pop 160ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+    @keyframes pop { from { opacity: 0; transform: translateY(6px) scale(0.98); } }
+    .modal-hd { padding: 20px 20px 0; }
+    .modal-hd h3 { font-size: 17px; font-weight: 600; }
+    .modal-hd p { margin-top: 4px; color: var(--muted); font-size: 14px; }
+    .modal-bd { padding: 16px 20px 0; display: grid; gap: 12px; }
+    .modal-ft { display: flex; justify-content: flex-end; gap: 0.5rem; padding: 20px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+
+    /* —— Responsive —— */
+    @media (max-width: 1024px) {
+      .strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .cell:nth-child(3) { border-left: none; }
+      .cell:nth-child(n+3) { border-top: 1px solid var(--line); }
+      .setup-grid { grid-template-columns: 1fr; }
+      .health code { display: none; }
+    }
+    @media (max-width: 760px) {
+      .top { height: auto; }
+      .top-inner { flex-wrap: wrap; gap: 0 0.75rem; padding: 0 16px; }
+      .brand { height: 52px; }
+      .nav { order: 3; flex: 1 1 100%; height: 44px; margin: 0 -0.6rem; overflow-x: auto; }
+      .health { display: none; }
+      .top-right .btn span { display: none; }
+      .top-right .btn { width: 32px; padding: 0; }
+      .wrap { padding: 20px 16px 48px; }
+      .card { padding: 14px 16px; }
+      .card-meters { grid-template-columns: 1fr; }
+      .meta .wide { display: none; }
+      .tbl:not(.tiers) th:nth-child(3), .tbl:not(.tiers) td:nth-child(3) { display: none; }
+      .tbl th, .tbl td { padding-inline: 14px; }
+      .row-end { flex-direction: column; align-items: stretch; }
+      .setup-bar { flex-direction: column; align-items: stretch; gap: 8px; border-bottom: none; }
+      .setup-bar .utabs { border-bottom: 1px solid var(--line); }
+      .setup-bar select { width: 100%; }
+      .test-row { grid-template-columns: 1fr; }
+      .tiers thead { display: none; }
+      .tiers tr { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 8px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+      .tiers tr:last-child { border-bottom: none; }
+      .tiers td { display: grid; gap: 4px; padding: 0; border: none; width: auto !important; }
+      .tiers td:first-child { grid-column: 1 / -1; }
+      .tiers td[data-label]::before { content: attr(data-label); font-size: 12px; color: var(--muted); }
+    }
+    @media (max-width: 480px) {
+      .strip { grid-template-columns: 1fr; }
+      .cell + .cell { border-left: none; border-top: 1px solid var(--line); }
+      .page-hd .actions { width: 100%; }
+      .page-hd .actions .btn { flex: 1; }
+      .updated { display: none; }
+      .stepper li:not(.on) .lbl { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Login -->
+  <div id="loginView" class="login hidden">
+    <div class="login-card">
+      <div class="brand-mark" aria-hidden="true"><i data-ico="logo"></i></div>
+      <h1>Sign in to tama-router</h1>
+      <p class="lede">Welcome back! Enter your admin token to continue.</p>
+      <form id="loginForm">
+        <label class="field">
+          <span>Admin token</span>
+          <div class="pw">
+            <input id="adminToken" type="password" name="token" autocomplete="current-password" required placeholder="Enter ADMIN_TOKEN" spellcheck="false" />
+            <button type="button" class="icon-btn" id="revealToken" aria-label="Show token"><i data-ico="eye"></i></button>
+          </div>
+        </label>
+        <p id="loginErr" class="msg err" role="alert"></p>
+        <button type="submit" class="btn lg block" id="loginBtn">Continue</button>
+      </form>
+      <p class="login-foot">The token is the <code class="inline">ADMIN_TOKEN</code> set on the server.</p>
+    </div>
+  </div>
+
+  <!-- App -->
+  <div id="appView" class="hidden">
+    <header class="top">
+      <div class="top-inner">
+        <a class="brand" href="#/accounts"><span class="brand-mark" aria-hidden="true"><i data-ico="logo"></i></span>tama-router</a>
+        <nav class="nav" aria-label="Primary">
+          <a href="#/accounts" data-route="accounts">Accounts <span class="count" id="navAccounts"></span></a>
+          <a href="#/keys" data-route="keys">Keys <span class="count" id="navKeys"></span></a>
+          <a href="#/routing" data-route="routing">Routing</a>
+          <a href="#/setup" data-route="setup">Setup</a>
+        </nav>
+        <div class="top-right">
+          <div class="health" id="health" title="Router endpoint"><span class="dot"></span><span id="healthText">Checking…</span><code id="headerUrl"></code></div>
+          <button type="button" class="icon-btn bordered" id="themeBtn" aria-label="Toggle theme" title="Toggle theme"></button>
+          <button type="button" class="btn secondary" id="logoutBtn" aria-label="Sign out"><i data-ico="logout" data-sm></i><span>Sign out</span></button>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap" id="work">
+      <!-- Accounts -->
+      <section id="view-accounts" class="view hidden" aria-labelledby="accountsTitle">
+        <div class="page-hd">
+          <div>
+            <h1 id="accountsTitle">Accounts</h1>
+            <p class="sub">Requests are spread across these accounts by your <a href="#/routing" style="color:var(--accent);text-decoration:none">routing strategy</a>.</p>
+          </div>
+          <div class="actions">
+            <span class="updated" id="accountsUpdated"></span>
+            <button type="button" class="btn secondary" id="accountsRefresh"><i data-ico="refresh" data-sm></i>Refresh</button>
+            <button type="button" class="btn" id="accountsConnect"><i data-ico="plus" data-sm></i>Connect account</button>
+          </div>
+        </div>
+
+        <div id="accountsKeyHint" class="callout hidden">
+          <i data-ico="key"></i>
+          <span><strong>No client keys yet.</strong> CLIs need a key to authenticate with this router.</span>
+          <a class="btn secondary" href="#/keys">Create key</a>
+        </div>
+
+        <div id="reauthHint" class="callout danger hidden" role="status">
+          <i data-ico="alert"></i>
+          <span id="reauthText"></span>
+        </div>
+
+        <div class="strip" id="stats"></div>
+
+        <div class="utabs" role="tablist" id="acctTabs"></div>
+
+        <div id="accountsBody" class="list">
+          <div class="card"><div class="card-top"><div class="skel" style="width:22px;height:22px;border-radius:6px"></div><div class="skel" style="width:180px"></div></div><div class="card-meters"><div class="skel" style="height:8px"></div><div class="skel" style="height:8px"></div></div><div class="skel" style="width:40%;height:10px"></div></div>
+          <div class="card"><div class="card-top"><div class="skel" style="width:22px;height:22px;border-radius:6px"></div><div class="skel" style="width:140px"></div></div><div class="card-meters"><div class="skel" style="height:8px"></div><div class="skel" style="height:8px"></div></div><div class="skel" style="width:30%;height:10px"></div></div>
+        </div>
+      </section>
+
+      <!-- Connect -->
+      <section id="view-connect" class="view hidden" aria-labelledby="connectTitle">
+        <a class="back" href="#/accounts"><i data-ico="arrowLeft" data-sm></i>Accounts</a>
+        <div class="page-hd">
+          <div>
+            <h1 id="connectTitle">Connect account</h1>
+            <p class="sub" id="connectSub">Choose a provider, then sign in with OAuth.</p>
+          </div>
+        </div>
+
+        <div id="connectPick" class="providers">
+          <button type="button" class="provider" data-provider="claude">
+            <span class="pv lg claude" aria-hidden="true"><i data-ico="claude"></i></span>
+            <span><strong>Claude Code</strong><em>Claude Pro or Max subscription · 5h and weekly limits</em></span>
+            <span class="go" aria-hidden="true"><i data-ico="chevron"></i></span>
+          </button>
+          <button type="button" class="provider" data-provider="codex">
+            <span class="pv lg codex" aria-hidden="true"><i data-ico="codex"></i></span>
+            <span><strong>Codex</strong><em>ChatGPT Plus, Pro or Team plan · 5h and weekly limits</em></span>
+            <span class="go" aria-hidden="true"><i data-ico="chevron"></i></span>
+          </button>
+        </div>
+
+        <section id="connectWiz" class="box wiz hidden" aria-labelledby="wizHeading">
+          <div class="box-hd">
+            <h2 style="display:flex;align-items:center;gap:0.5rem"><span class="pv" id="wizPv" aria-hidden="true"></span><span id="wizHeading">Claude Code</span></h2>
+            <button type="button" class="btn ghost" id="connectChange">Change provider</button>
+          </div>
+          <div class="box-bd">
+            <ol class="stepper" id="wizSteps">
+              <li data-wiz="label"><span class="n">1</span><span class="lbl">Name</span></li>
+              <li data-wiz="signin"><span class="n">2</span><span class="lbl">Sign in</span></li>
+              <li data-wiz="done"><span class="n">3</span><span class="lbl">Paste code</span></li>
+            </ol>
+            <form id="oauthForm" class="wiz-body">
+              <input type="hidden" id="provider" value="claude" />
+              <div id="wizLabel" class="row-end">
+                <label class="field">
+                  <span>Account label</span>
+                  <input id="label" type="text" placeholder="e.g. Work Max" autocomplete="off" />
+                </label>
+                <button type="submit" class="btn" id="startOauth">Generate login link<i data-ico="arrowRight" data-sm></i></button>
+              </div>
+              <div id="oauthBox" class="wiz-body hidden">
+                <div class="wiz-step">
+                  <h3>1. Open the login link and sign in</h3>
+                  <div class="linkbox">
+                    <a id="authUrl" target="_blank" rel="noopener"></a>
+                    <button type="button" class="btn secondary" id="copyAuthUrl"><i data-ico="copy" data-sm></i>Copy</button>
+                    <a class="btn" id="openAuthUrl" target="_blank" rel="noopener"><i data-ico="external" data-sm></i>Open</a>
+                  </div>
+                  <p class="hint" id="oauthHint"></p>
+                </div>
+                <div class="wiz-step">
+                  <h3>2. Paste the authorization code or redirect URL</h3>
+                  <textarea id="oauthInput" placeholder="code#state  —or—  http://localhost:1455/auth/callback?code=…" spellcheck="false"></textarea>
+                  <div class="wiz-actions">
+                    <button type="button" class="btn" id="completeOauth"><i data-ico="check" data-sm></i>Complete connection</button>
+                    <button type="button" class="btn ghost" id="cancelOauth">Back</button>
+                  </div>
+                </div>
+              </div>
+              <p id="oauthErr" class="msg err" role="alert"></p>
+            </form>
+          </div>
+        </section>
+      </section>
+
+      <!-- Keys -->
+      <section id="view-keys" class="view hidden" aria-labelledby="keysTitle">
+        <div class="page-hd">
+          <div>
+            <h1 id="keysTitle">API keys</h1>
+            <p class="sub">Keys your CLIs use to authenticate with this router. Use one per machine so you can revoke it on its own.</p>
+          </div>
+          <div class="actions">
+            <button type="button" class="btn" id="createKeyBtn"><i data-ico="plus" data-sm></i>Create key</button>
+          </div>
+        </div>
+        <div id="keysBody"></div>
+      </section>
+
+      <!-- Routing -->
+      <section id="view-routing" class="view hidden" aria-labelledby="routingTitle">
+        <div class="page-hd">
+          <div>
+            <h1 id="routingTitle">Routing</h1>
+            <p class="sub">How each request picks an account, and how the <code class="inline">-auto</code> models pick a real model.</p>
+          </div>
+          <div class="actions">
+            <span class="updated" id="routingDirty"></span>
+            <button type="button" class="btn" id="routingSave" disabled><i data-ico="check" data-sm></i>Save changes</button>
+          </div>
+        </div>
+
+        <div class="routing-stack">
+          <section class="box">
+            <div class="box-hd"><h2>Account strategy</h2><span class="hint">Applies to every request</span></div>
+            <div class="box-bd"><div class="opts" id="strategyOpts" role="radiogroup" aria-label="Account strategy"></div></div>
+          </section>
+
+          <section class="box">
+            <div class="box-hd"><h2>Auto router</h2><span class="hint">Complexity routing, like LiteLLM's auto router</span></div>
+            <div class="box-bd form-stack">
+              <div class="usage-note"><span>Ask for the virtual model to turn it on:</span><code class="inline">ANTHROPIC_MODEL=claude-auto</code><code class="inline">model = "codex-auto"</code><span>Responses carry <code class="inline">X-Tama-Tier</code> and <code class="inline">X-Tama-Model</code>.</span></div>
+              <div class="field"><span>Decision model</span><div class="opts" id="classifierOpts" role="radiogroup" aria-label="Decision model"></div></div>
+              <div id="clsSubscription" class="grid2">
+                <label class="field"><span>Model</span><input id="rtClsModel" type="text" spellcheck="false" placeholder="claude-haiku-4-5-20251001" /><span class="help">Runs on a connected Claude account and uses a little of its quota per new prompt.</span></label>
+              </div>
+              <div id="clsExternal" class="grid2">
+                <label class="field"><span>Base URL</span><input id="rtExtUrl" type="url" spellcheck="false" placeholder="https://openrouter.ai/api/v1" /><span class="help">OpenAI-compatible; <code class="inline">/chat/completions</code> is appended.</span></label>
+                <label class="field"><span>Model</span><input id="rtExtModel" type="text" spellcheck="false" placeholder="e.g. openai/gpt-4.1-nano" /></label>
+                <label class="field"><span>API key</span><input id="rtExtKey" type="password" autocomplete="off" spellcheck="false" /><span class="help" id="rtExtKeyHelp"></span></label>
+              </div>
+              <div id="clsTimeout" class="grid2">
+                <label class="field"><span>Timeout (ms)</span><input id="rtTimeout" type="number" min="200" max="15000" step="100" /><span class="help">Slower answers fall back to the heuristic.</span></label>
+              </div>
+              <div class="field">
+                <span>Tier → model</span>
+                <div class="box" style="overflow-x:auto"><table class="tbl tiers">
+                  <thead><tr><th>Tier</th><th>Claude Code</th><th>Codex</th></tr></thead>
+                  <tbody id="tierRows"></tbody>
+                </table></div>
+              </div>
+              <div class="grid2">
+                <label class="field"><span>Default tier</span><select id="rtDefaultTier"></select><span class="help">Used when a request has no readable prompt.</span></label>
+              </div>
+            </div>
+          </section>
+
+          <section class="box">
+            <div class="box-hd"><h2>Try it</h2><span class="hint">Uses the settings on this page, saved or not</span></div>
+            <div class="box-bd">
+              <div class="test-row">
+                <select id="rtTestProvider" aria-label="Provider"><option value="claude">Claude Code</option><option value="codex">Codex</option></select>
+                <textarea id="rtTestText" placeholder="Type a prompt, e.g. “refactor the auth module to use sessions”" aria-label="Sample prompt"></textarea>
+                <button type="button" class="btn" id="rtTestBtn" style="height:38px">Classify</button>
+              </div>
+              <div class="test-out" id="rtTestOut" aria-live="polite"></div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- Setup -->
+      <section id="view-setup" class="view hidden" aria-labelledby="setupTitle">
+        <div class="page-hd">
+          <div>
+            <h1 id="setupTitle">Quickstart</h1>
+            <p class="sub">Point Claude Code or Codex at this router. The snippet includes the key you pick.</p>
+          </div>
+        </div>
+
+        <div class="setup-grid">
+          <div>
+            <div class="setup-bar">
+              <div class="utabs" role="tablist">
+                <button type="button" role="tab" id="tabClaude" class="active" aria-selected="true" data-tab="claude"><span class="pv claude" aria-hidden="true"><i data-ico="claude"></i></span>Claude Code</button>
+                <button type="button" role="tab" id="tabCodex" aria-selected="false" data-tab="codex"><span class="pv codex" aria-hidden="true"><i data-ico="codex"></i></span>Codex</button>
+              </div>
+              <select id="setupKey" aria-label="API key"></select>
+            </div>
+            <div class="code">
+              <div class="code-hd"><span id="setupFile">shell</span><button type="button" class="btn" id="copySetup"><i data-ico="copy" data-sm></i>Copy</button></div>
+              <pre id="setupSnippet" tabindex="0"></pre>
+            </div>
+          </div>
+
+          <div class="side-stack">
+            <section class="box">
+              <div class="box-hd"><h2>Endpoint</h2><span class="chip off" id="setupHealth">—</span></div>
+              <div class="box-bd" style="display:grid;gap:8px">
+                <div class="endpoint-row"><code id="setupUrl">—</code><button type="button" class="icon-btn" id="copySetupUrl" aria-label="Copy endpoint URL" title="Copy"></button></div>
+                <p class="hint">Set <code class="inline">PUBLIC_URL</code> on the server to change this.</p>
+              </div>
+            </section>
+            <section class="box">
+              <div class="box-hd"><h2>How it works</h2></div>
+              <div class="box-bd">
+                <ol class="steps">
+                  <li><div><strong>Connect accounts</strong>Sign in to each Claude or ChatGPT subscription once.</div></li>
+                  <li><div><strong>Create an API key</strong>One per machine. Pick it above to fill the snippet.</div></li>
+                  <li><div><strong>Paste the snippet</strong>Add it to your shell profile or Codex config, then restart the CLI.</div></li>
+                  <li><div><strong>Code as usual</strong>Requests go to the account with the most quota left and fail over on 429s.</div></li>
+                </ol>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toasts" id="toastHost" aria-live="polite"></div>
+  <div id="dialogHost"></div>
+
+<script>
+(() => {
+  const ROUTES = ["accounts", "keys", "routing", "setup", "connect"];
+  const STRATEGIES = [
+    ["usage-based", "Usage-based", "Most quota left in its tightest window. Drains accounts evenly."],
+    ["simple-shuffle", "Simple shuffle", "Random pick, weighted by quota left. Spreads parallel sessions."],
+    ["least-busy", "Least busy", "Fewest requests in flight right now. Best for heavy concurrency."],
+    ["latency-based", "Latency-based", "Fastest recent time-to-first-byte. Unmeasured accounts go first."],
+  ];
+  const CLASSIFIERS = [
+    ["heuristic", "Heuristic", "Keyword and size rules. Instant and free."],
+    ["subscription", "Subscription model", "A small model via a connected Claude account."],
+    ["external", "External endpoint", "Any OpenAI-compatible API: OpenRouter, Groq, Ollama…"],
+  ];
+  const TIERS = [
+    ["SIMPLE", "Lookups, renames, small edits"],
+    ["MEDIUM", "Everyday coding tasks"],
+    ["COMPLEX", "Refactors, features, unclear bugs"],
+    ["REASONING", "Architecture, hard debugging, “think hard”"],
+  ];
+  const PROVIDER_LABEL = { claude: "Claude Code", codex: "Codex" };
+  const state = {
+    authed: false,
+    route: "accounts",
+    oauth: null,
+    publicUrl: location.origin,
+    accounts: [],
+    keys: [],
+    status: null,
+    setup: null,
+    setupTab: "claude",
+    setupKeyId: null,
+    filter: "all",
+    revealed: new Set(),
+    freshKeyId: null,
+    animateMeters: true,
+    loadedAt: null,
+    healthy: null,
+    reconnect: null,
+    routing: null,      // { settings, api_key_set } as saved
+    routingDraft: null, // edited copy of settings
+  };
+
+  const $ = (id) => document.getElementById(id);
+
+  /* —— Icons —— */
+  const PATHS = {
+    logo: '<path d="M4 12h6"/><path d="M10 12l6-6h4"/><path d="M10 12l6 6h4"/>',
+    key: '<path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/>',
+    refresh: '<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>',
+    plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+    pencil: '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>',
+    trash: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
+    copy: '<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>',
+    eye: '<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>',
+    eyeOff: '<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+    moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+    logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>',
+    x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+    arrowLeft: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+    arrowRight: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+    external: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+    chevron: '<path d="m9 18 6-6-6-6"/>',
+    alert: '<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>',
+    claude: '<path d="M12 3l2.2 6.4L21 12l-6.8 2.6L12 21l-2.2-6.4L3 12l6.8-2.6L12 3z"/>',
+    codex: '<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>',
+    plug: '<path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/>',
+    layers: '<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
+  };
+  const ico = (name, sm) => `<svg class="i${sm ? " sm" : ""}" viewBox="0 0 24 24" aria-hidden="true">${PATHS[name] || ""}</svg>`;
+  function hydrateIcons(root = document) {
+    root.querySelectorAll("i[data-ico]").forEach((el) => { el.outerHTML = ico(el.dataset.ico, el.hasAttribute("data-sm")); });
+  }
+  const pvTile = (p, size = "") => `<span class="pv ${size} ${p === "codex" ? "codex" : "claude"}" aria-hidden="true">${ico(p === "codex" ? "codex" : "claude")}</span>`;
+
+  /* —— Utils —— */
+  function escapeHtml(s) {
+    return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+  function ago(iso) {
+    if (!iso) return "";
+    const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+    if (s < 45) return "just now";
+    if (s < 3600) return Math.round(s / 60) + "m ago";
+    if (s < 86400) return Math.round(s / 3600) + "h ago";
+    return Math.round(s / 86400) + "d ago";
+  }
+  const fmtDate = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "—");
+  function until(iso) {
+    const m = Math.ceil((new Date(iso).getTime() - Date.now()) / 60000);
+    return m < 60 ? m + "m" : Math.round(m / 60) + "h";
+  }
+
+  function toast(message, kind = "ok") {
+    const el = document.createElement("div");
+    el.className = "toast" + (kind === "err" ? " err" : "");
+    el.setAttribute("role", kind === "err" ? "alert" : "status");
+    el.innerHTML = `<span class="ti">${ico(kind === "err" ? "alert" : "check")}</span><span>${escapeHtml(message)}</span><button type="button" class="icon-btn" aria-label="Dismiss">${ico("x", true)}</button>`;
+    const dismiss = () => el.remove();
+    el.querySelector("button").onclick = dismiss;
+    $("toastHost").appendChild(el);
+    setTimeout(dismiss, kind === "err" ? 6000 : 3000);
+  }
+
+  // generic modal: returns { el, close }; Escape / backdrop click close it
+  function openModal(html, onClose) {
+    const host = $("dialogHost");
+    const prevFocus = document.activeElement;
+    host.innerHTML = `<div class="backdrop" role="presentation"><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`;
+    const backdrop = host.firstElementChild;
+    const onKey = (e) => { if (e.key === "Escape") close(); };
+    let closed = false;
+    function close(v) {
+      if (closed) return;
+      closed = true;
+      document.removeEventListener("keydown", onKey);
+      host.innerHTML = "";
+      if (prevFocus && prevFocus.isConnected) prevFocus.focus();
+      if (onClose) onClose(v);
+    }
+    backdrop.addEventListener("mousedown", (e) => { if (e.target === backdrop) close(); });
+    document.addEventListener("keydown", onKey);
+    return { el: backdrop.firstElementChild, close };
+  }
+
+  function confirmDialog({ title, body, confirmLabel = "Delete" }) {
+    return new Promise((resolve) => {
+      const m = openModal(`
+        <div class="modal-hd"><h3>${escapeHtml(title)}</h3><p>${escapeHtml(body)}</p></div>
+        <div class="modal-ft">
+          <button type="button" class="btn secondary" data-act="cancel">Cancel</button>
+          <button type="button" class="btn danger" data-act="ok">${escapeHtml(confirmLabel)}</button>
+        </div>`, (v) => resolve(!!v));
+      m.el.setAttribute("role", "alertdialog");
+      m.el.querySelector('[data-act="cancel"]').onclick = () => m.close(false);
+      m.el.querySelector('[data-act="ok"]').onclick = () => m.close(true);
+      m.el.querySelector('[data-act="cancel"]').focus();
+    });
+  }
+
+  function setBusy(btn, busy, label) {
+    if (!btn) return;
+    btn.disabled = !!busy;
+    if (busy) {
+      btn.dataset._label = btn.innerHTML;
+      btn.innerHTML = `<span class="spinner" aria-hidden="true"></span>${label ? escapeHtml(label) : ""}`;
+    } else if (btn.dataset._label != null) {
+      btn.innerHTML = btn.dataset._label;
+      delete btn.dataset._label;
+    }
+  }
+
+  async function copyText(text, btn, okMsg) {
+    try {
+      await navigator.clipboard.writeText(text);
+      if (okMsg) toast(okMsg);
+      if (btn) {
+        const prev = btn.innerHTML;
+        const hasLabel = btn.textContent.trim().length > 0;
+        btn.innerHTML = ico("check", true) + (hasLabel ? "Copied" : "");
+        btn.classList.add("ok");
+        setTimeout(() => { if (btn.isConnected) { btn.innerHTML = prev; btn.classList.remove("ok"); } }, 1400);
+      }
+    } catch {
+      toast("Could not copy to clipboard", "err");
+    }
+  }
+
+  async function api(path, opts = {}) {
+    const headers = Object.assign({ "Content-Type": "application/json" }, opts.headers || {});
+    const res = await fetch(path, { ...opts, headers, credentials: "same-origin" });
+    const text = await res.text();
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch { data = { error: text }; }
+    if (!res.ok) {
+      if (res.status === 401 && state.authed && path !== "/admin/api/login") {
+        location.hash = "#/login";
+        showLogin();
+      }
+      const err = new Error((data && data.error) || res.statusText || "Request failed");
+      err.status = res.status;
+      throw err;
+    }
+    return data;
+  }
+
+  async function apiOptional(path, opts = {}) {
+    try { return await api(path, opts); }
+    catch (e) { if (e.status === 404 || e.status === 405) return null; throw e; }
+  }
+
+  /* —— Domain helpers —— */
+  const level = (r) => (r == null ? "none" : r <= 5 ? "out" : r <= 25 ? "low" : "ok");
+
+  function bar(remaining, cls = "") {
+    if (remaining == null) return `<div class="bar lv-none ${cls}"></div>`;
+    const r = Math.max(0, Math.min(100, Number(remaining)));
+    return `<div class="bar lv-${level(r)} ${cls}" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${r.toFixed(0)}"><i style="width:${r}%"></i></div>`;
+  }
+
+  function meterHTML(label, remaining, title) {
+    const pct = remaining == null
+      ? `<span class="pct none">—</span>`
+      : `<span class="pct">${Math.max(0, Math.min(100, remaining)).toFixed(0)}%</span>`;
+    return `<div class="meter" aria-label="${title} remaining" title="${title} remaining"><span class="k">${label}</span>${bar(remaining)}${pct}</div>`;
+  }
+
+  const cooling = (a) => a.cooldown_until && new Date(a.cooldown_until).getTime() > Date.now();
+
+  function accountStatus(a) {
+    if (a.auth_error) return { cls: "out", text: "Reconnect needed" };
+    if (!a.enabled) return { cls: "off", text: "Paused" };
+    if (cooling(a)) return { cls: "warn", text: "Cooling · " + until(a.cooldown_until) };
+    const s = typeof a.score === "number" ? a.score : 100;
+    if (s <= 5) return { cls: "out", text: "Exhausted" };
+    if (s <= 25) return { cls: "warn", text: "Low" };
+    return { cls: "ok", text: "Ready" };
+  }
+
+  // mirrors balancer.Pick: available accounts, highest score, tie → lowest id
+  function nextPick(provider) {
+    const avail = state.accounts.filter((a) => a.provider === provider && a.enabled && !a.auth_error && !cooling(a)
+      && (a.five_hour_remaining == null || a.five_hour_remaining > 0.5)
+      && (a.seven_day_remaining == null || a.seven_day_remaining > 0.5));
+    avail.sort((x, y) => (y.score - x.score) || (x.id < y.id ? -1 : 1));
+    return avail[0] || null;
+  }
+
+  /* —— Routing —— */
+  function parseRoute() {
+    const h = (location.hash || "").replace(/^#\/?/, "").split("?")[0].toLowerCase();
+    if (h === "login") return "login";
+    if (h === "overview") return "accounts";
+    return ROUTES.includes(h) ? h : "accounts";
+  }
+
+  function navigate(route) {
+    if (!ROUTES.includes(route)) route = "accounts";
+    if (location.hash !== "#/" + route) location.hash = "#/" + route;
+    else { state.route = route; renderRoute(); }
+  }
+
+  function renderChrome() {
+    const navRoute = state.route === "connect" ? "accounts" : state.route;
+    document.querySelectorAll(".nav [data-route]").forEach((a) => {
+      const on = a.dataset.route === navRoute;
+      a.classList.toggle("active", on);
+      if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+    $("navAccounts").textContent = state.accounts.length || "";
+    $("navKeys").textContent = state.keys.length || "";
+    const host = state.publicUrl.replace(/^https?:\/\//, "");
+    $("headerUrl").textContent = host;
+    $("health").title = state.publicUrl;
+    $("setupUrl").textContent = state.publicUrl;
+    $("health").className = "health" + (state.healthy == null ? "" : state.healthy ? " ok" : " out");
+    $("healthText").textContent = state.healthy == null ? "Checking…" : state.healthy ? "Online" : "Unreachable";
+    $("setupHealth").className = "chip " + (state.healthy ? "ok" : state.healthy === false ? "out" : "off");
+    $("setupHealth").innerHTML = state.healthy == null ? "—" : `<span class="dot"></span>${state.healthy ? "Online" : "Unreachable"}`;
+  }
+
+  function renderRoute() {
+    if (!state.authed) { showLogin(); return; }
+    $("loginView").classList.add("hidden");
+    $("appView").classList.remove("hidden");
+    renderChrome();
+    ROUTES.forEach((r) => { const el = $("view-" + r); if (el) el.classList.toggle("hidden", r !== state.route); });
+    if (state.route === "accounts") renderAccounts();
+    if (state.route === "keys") renderKeys();
+    if (state.route === "setup") renderSetup();
+    if (state.route === "routing") renderRouting();
+    if (state.route === "connect" && !state.connectStep) setWizStep("pick");
+  }
+
+  /* —— Accounts —— */
+  function renderStats() {
+    const f = (state.status && state.status.fleet) || {};
+    const total = state.accounts.length;
+    const pctCell = (title, v) => `<div class="cell">
+      <div class="cell-lbl">${title}</div>
+      <div class="cell-val">${v == null ? "—" : Math.round(v) + "%"}<small>${v == null ? "no data yet" : "avg left"}</small></div>
+      ${bar(v, "thin")}
+    </div>`;
+    const seg = (n, c) => (n ? `<i style="flex:${n};background:${c}"></i>` : "");
+    const routeLine = (p) => {
+      const a = nextPick(p);
+      const has = state.accounts.some((x) => x.provider === p);
+      return `<div class="route">${pvTile(p)}<span class="arrow">${ico("arrowRight", true)}</span>${
+        a ? `<b title="${escapeHtml(a.email || "")}">${escapeHtml(a.label || a.provider)}</b>`
+          : `<span class="${has ? "none" : "muted"}">${has ? "No account available" : "Not connected"}</span>`}</div>`;
+    };
+    $("stats").innerHTML = `
+      ${pctCell("5-hour window", f.five_hour_remaining)}
+      ${pctCell("Weekly window", f.seven_day_remaining)}
+      <div class="cell">
+        <div class="cell-lbl">Fleet health</div>
+        <div class="cell-val">${f.ready ?? 0}<small>of ${total} ready</small></div>
+        <div class="stack-bar">${seg(f.ready, "var(--accent)")}${seg(f.low, "var(--meter-warn)")}${seg(f.exhausted, "var(--danger)")}${seg(f.reauth, "var(--danger)")}${seg(f.disabled, "var(--line-strong)")}</div>
+      </div>
+      ${strategy() === "usage-based" ? `<div class="cell">
+        <div class="cell-lbl">Next request goes to</div>
+        <div style="display:grid;gap:6px;margin-top:2px">${routeLine("claude")}${routeLine("codex")}</div>
+      </div>` : `<div class="cell">
+        <div class="cell-lbl">Routing strategy <a href="#/routing" style="margin-left:auto;color:var(--accent);text-decoration:none">Change</a></div>
+        <div class="cell-val" style="font-size:18px">${escapeHtml(strategyMeta()[1])}</div>
+        <div class="hint">${escapeHtml(strategyMeta()[2])}</div>
+      </div>`}`;
+  }
+
+  function renderAcctTabs() {
+    const count = (p) => state.accounts.filter((a) => a.provider === p).length;
+    const tab = (id, label, n, icon = "") => `<button type="button" role="tab" data-filter="${id}" class="${state.filter === id ? "active" : ""}" aria-selected="${state.filter === id}">${icon}${label}<span class="n">${n}</span></button>`;
+    $("acctTabs").innerHTML = tab("all", "All", state.accounts.length, ico("layers", true))
+      + tab("claude", "Claude Code", count("claude"), pvTile("claude"))
+      + tab("codex", "Codex", count("codex"), pvTile("codex"));
+    $("acctTabs").querySelectorAll("[data-filter]").forEach((b) => {
+      b.onclick = () => { state.filter = b.dataset.filter; renderAccounts(); };
+    });
+  }
+
+  function renderAccounts() {
+    $("accountsKeyHint").classList.toggle("hidden", state.keys.length > 0 || !state.loadedAt);
+    if (!state.loadedAt) return; // keep skeleton until first load
+    renderStats();
+    renderAcctTabs();
+    const broken = state.accounts.filter((a) => a.auth_error);
+    $("reauthHint").classList.toggle("hidden", !broken.length);
+    $("reauthText").innerHTML = broken.length === 1
+      ? `<strong>${escapeHtml(broken[0].label || broken[0].id)}</strong> was signed out by its provider and is skipped by the router. Reconnect it to resume routing.`
+      : `<strong>${broken.length} accounts</strong> were signed out by their provider and are skipped by the router. Reconnect them to resume routing.`;
+    const fetched = state.accounts.map((a) => a.quota_fetched_at).filter(Boolean).sort().pop();
+    $("accountsUpdated").textContent = fetched ? "Usage updated " + ago(fetched) : "";
+
+    const el = $("accountsBody");
+    const accounts = state.accounts.filter((a) => state.filter === "all" || a.provider === state.filter);
+    if (!accounts.length) {
+      const none = !state.accounts.length;
+      el.innerHTML = `<div class="empty">
+        <div class="em-ico">${ico("plug")}</div>
+        <strong>${none ? "No accounts connected" : "No " + escapeHtml(PROVIDER_LABEL[state.filter]) + " accounts"}</strong>
+        <p>Connect a Claude or ChatGPT subscription to start routing requests.</p>
+        <button type="button" class="btn" id="emptyConnect">${ico("plus", true)}Connect account</button>
+      </div>`;
+      $("emptyConnect").onclick = () => navigate("connect");
+      return;
+    }
+    // "Next up" is only predictable for usage-based; the other strategies depend on live load or chance
+    const picks = new Set(strategy() !== "usage-based" ? [] : [nextPick("claude"), nextPick("codex")].filter(Boolean).map((a) => a.id));
+    el.classList.toggle("animate", state.animateMeters);
+    state.animateMeters = false;
+    el.innerHTML = accounts.map((a) => {
+      const st = accountStatus(a);
+      const id = escapeHtml(a.id);
+      const name = escapeHtml(a.label || PROVIDER_LABEL[a.provider] || a.provider);
+      return `<article class="card${a.enabled ? "" : " off"}${a.auth_error ? " reauth" : ""}" data-id="${id}">
+        <div class="card-top">
+          <div class="card-title">
+            ${pvTile(a.provider)}
+            <span class="name" data-label-wrap="${id}"><span data-label-text>${name}</span></span>
+            <span class="chip ${st.cls}"><span class="dot"></span>${escapeHtml(st.text)}</span>
+            ${picks.has(a.id) ? `<span class="chip accent" title="The balancer will route the next ${escapeHtml(PROVIDER_LABEL[a.provider])} request here">Next up</span>` : ""}
+          </div>
+          <div class="card-tools">
+            <button type="button" class="switch" role="switch" aria-checked="${a.enabled}" aria-label="Route traffic to ${name}" title="${a.enabled ? "Pause" : "Resume"} routing" data-toggle="${id}"></button>
+            <button type="button" class="icon-btn" data-rename="${id}" aria-label="Rename" title="Rename">${ico("pencil", true)}</button>
+            <button type="button" class="icon-btn danger" data-del="${id}" aria-label="Delete" title="Delete">${ico("trash", true)}</button>
+          </div>
+        </div>
+        ${a.auth_error ? `<div class="card-alert" title="${escapeHtml(a.auth_error)}">${ico("alert", true)}<span>Sign-in expired or was revoked, so no traffic goes here.</span><button type="button" class="btn" data-reconnect="${id}">${ico("refresh", true)}Reconnect</button></div>` : ""}
+        <div class="card-meters">
+          ${meterHTML("5h", a.five_hour_remaining, "5-hour window")}
+          ${meterHTML("7d", a.seven_day_remaining, "Weekly window")}
+        </div>
+        <div class="meta">
+          <span class="email">${escapeHtml(a.email || a.id)}</span>
+          <span class="wide">${escapeHtml(PROVIDER_LABEL[a.provider] || a.provider)}</span>
+          <span>${a.quota_fetched_at ? "Checked " + ago(a.quota_fetched_at) : "No usage data yet"}</span>
+          ${a.in_flight ? `<span>${a.in_flight} in flight</span>` : ""}
+          ${a.latency_ms ? `<span title="Average time to first byte">TTFB ${Math.round(a.latency_ms)} ms</span>` : ""}
+          ${a.created_at ? `<span class="wide">Added ${fmtDate(a.created_at)}</span>` : ""}
+        </div>
+      </article>`;
+    }).join("");
+
+    el.querySelectorAll("[data-del]").forEach((btn) => {
+      btn.onclick = async () => {
+        const acct = state.accounts.find((a) => a.id === btn.dataset.del);
+        const ok = await confirmDialog({
+          title: `Delete “${acct ? acct.label || acct.id : "account"}”?`,
+          body: "The router stops using this account right away. To use it again you will need to sign in again.",
+          confirmLabel: "Delete account",
+        });
+        if (!ok) return;
+        setBusy(btn, true);
+        try {
+          await api("/admin/api/accounts/" + encodeURIComponent(btn.dataset.del), { method: "DELETE" });
+          toast("Account deleted");
+          await loadAll();
+        } catch (e) { toast(e.message, "err"); setBusy(btn, false); }
+      };
+    });
+
+    el.querySelectorAll("[data-toggle]").forEach((btn) => {
+      btn.onclick = async () => {
+        const enabling = btn.getAttribute("aria-checked") !== "true";
+        btn.setAttribute("aria-checked", String(enabling));
+        btn.disabled = true;
+        try {
+          await api("/admin/api/accounts/" + encodeURIComponent(btn.dataset.toggle) + "/toggle", {
+            method: "POST", body: JSON.stringify({ enabled: enabling }),
+          });
+          toast(enabling ? "Account resumed" : "Account paused");
+          await loadAll();
+        } catch (e) {
+          btn.setAttribute("aria-checked", String(!enabling));
+          btn.disabled = false;
+          toast(e.message, "err");
+        }
+      };
+    });
+
+    el.querySelectorAll("[data-rename]").forEach((btn) => { btn.onclick = () => startRename(btn.dataset.rename); });
+    el.querySelectorAll("[data-reconnect]").forEach((btn) => {
+      btn.onclick = () => { const a = state.accounts.find((x) => x.id === btn.dataset.reconnect); if (a) startReconnect(a); };
+    });
+  }
+
+  function startRename(id) {
+    const wrap = document.querySelector(`[data-label-wrap="${CSS.escape(id)}"]`);
+    if (!wrap || wrap.querySelector("input")) return;
+    const acct = state.accounts.find((a) => a.id === id);
+    if (!acct) return;
+    const current = acct.label || "";
+    const input = document.createElement("input");
+    input.className = "rename-input";
+    input.type = "text";
+    input.value = current;
+    input.setAttribute("aria-label", "Account label");
+    wrap.querySelector("[data-label-text]").replaceWith(input);
+    input.focus();
+    input.select();
+
+    let done = false;
+    const finish = async (save) => {
+      if (done) return;
+      done = true;
+      const next = input.value.trim();
+      if (!save || next === current || !next) { renderAccounts(); return; }
+      try {
+        await api("/admin/api/accounts/" + encodeURIComponent(id), { method: "PATCH", body: JSON.stringify({ label: next }) });
+        toast("Account renamed");
+        await loadAll();
+      } catch (e) { toast(e.message, "err"); renderAccounts(); }
+    };
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); finish(true); }
+      if (e.key === "Escape") { e.preventDefault(); finish(false); }
+    });
+    input.addEventListener("blur", () => finish(true));
+  }
+
+  /* —— Keys —— */
+  const maskKey = (k) => (k.length > 14 ? k.slice(0, 7) + "•".repeat(10) + k.slice(-4) : "•".repeat(k.length));
+
+  function renderKeys() {
+    const el = $("keysBody");
+    const keys = state.keys;
+    if (!keys.length) {
+      el.innerHTML = `<div class="empty">
+        <div class="em-ico">${ico("key")}</div>
+        <strong>No API keys yet</strong>
+        <p>Create a key, then use it in your Claude Code or Codex config.</p>
+        <button type="button" class="btn" id="emptyCreateKey">${ico("plus", true)}Create key</button>
+      </div>`;
+      $("emptyCreateKey").onclick = openCreateKey;
+      return;
+    }
+    el.innerHTML = `<div class="box" style="overflow-x:auto"><table class="tbl">
+      <thead><tr><th>Name</th><th>Key</th><th>Created</th><th class="end"><span class="sr-only">Actions</span></th></tr></thead>
+      <tbody>${keys.map((k) => {
+        const id = escapeHtml(k.id);
+        const shown = state.revealed.has(k.id);
+        return `<tr class="${state.freshKeyId === k.id ? "fresh" : ""}">
+          <td class="kname">${escapeHtml(k.name)}</td>
+          <td><div class="secret">
+            <code>${escapeHtml(shown ? k.key : maskKey(k.key))}</code>
+            <button type="button" class="icon-btn" data-reveal="${id}" aria-label="${shown ? "Hide" : "Reveal"} key" title="${shown ? "Hide" : "Reveal"}">${ico(shown ? "eyeOff" : "eye", true)}</button>
+            <button type="button" class="icon-btn" data-copy="${id}" aria-label="Copy key" title="Copy">${ico("copy", true)}</button>
+          </div></td>
+          <td class="date" title="${escapeHtml(k.created_at || "")}">${fmtDate(k.created_at)}</td>
+          <td class="end"><button type="button" class="icon-btn danger" data-delkey="${id}" aria-label="Revoke key" title="Revoke">${ico("trash", true)}</button></td>
+        </tr>`;
+      }).join("")}</tbody>
+    </table></div>`;
+    state.freshKeyId = null;
+
+    const byId = (id) => state.keys.find((k) => k.id === id);
+    el.querySelectorAll("[data-reveal]").forEach((btn) => {
+      btn.onclick = () => {
+        const id = btn.dataset.reveal;
+        state.revealed.has(id) ? state.revealed.delete(id) : state.revealed.add(id);
+        renderKeys();
+      };
+    });
+    el.querySelectorAll("[data-copy]").forEach((btn) => {
+      btn.onclick = () => { const k = byId(btn.dataset.copy); if (k) copyText(k.key, btn, "Key copied"); };
+    });
+    el.querySelectorAll("[data-delkey]").forEach((btn) => {
+      btn.onclick = async () => {
+        const k = byId(btn.dataset.delkey);
+        const ok = await confirmDialog({
+          title: `Revoke “${k ? k.name : "key"}”?`,
+          body: "CLIs using this key will get 401 errors until they switch to another key.",
+          confirmLabel: "Revoke key",
+        });
+        if (!ok) return;
+        setBusy(btn, true);
+        try {
+          await api("/admin/api/keys/" + encodeURIComponent(btn.dataset.delkey), { method: "DELETE" });
+          toast("Key revoked");
+          await loadAll();
+        } catch (e) { toast(e.message, "err"); setBusy(btn, false); }
+      };
+    });
+  }
+
+  function openCreateKey() {
+    const m = openModal(`
+      <form id="ckForm">
+        <div class="modal-hd"><h3>Create API key</h3><p>Give it a name you'll recognise, like the machine it's for.</p></div>
+        <div class="modal-bd">
+          <label class="field"><span>Name</span><input id="ckName" type="text" placeholder="e.g. macbook, ci-runner" autocomplete="off" /></label>
+          <p id="ckErr" class="msg err" role="alert"></p>
+        </div>
+        <div class="modal-ft">
+          <button type="button" class="btn secondary" data-act="cancel">Cancel</button>
+          <button type="submit" class="btn" id="ckSubmit">Create</button>
+        </div>
+      </form>`);
+    m.el.querySelector('[data-act="cancel"]').onclick = () => m.close();
+    m.el.querySelector("#ckName").focus();
+    m.el.querySelector("#ckForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = m.el.querySelector("#ckSubmit");
+      setBusy(btn, true, "Creating");
+      try {
+        const key = await api("/admin/api/keys", {
+          method: "POST",
+          body: JSON.stringify({ name: m.el.querySelector("#ckName").value.trim() || "default" }),
+        });
+        if (key && key.id) { state.freshKeyId = key.id; state.revealed.add(key.id); }
+        loadAll().catch(() => {});
+        if (!key || !key.key) { m.close(); toast("Key created"); return; }
+        m.el.innerHTML = `
+          <div class="modal-hd"><h3>Key created</h3><p>Copy it into your CLI config. You can also find it later on this page.</p></div>
+          <div class="modal-bd"><div class="keybox"><code>${escapeHtml(key.key)}</code><button type="button" class="btn secondary" id="ckCopy">${ico("copy", true)}Copy</button></div></div>
+          <div class="modal-ft"><a class="btn secondary" href="#/setup" id="ckSetup">Open quickstart</a><button type="button" class="btn" id="ckDone">Done</button></div>`;
+        m.el.querySelector("#ckCopy").onclick = (ev) => copyText(key.key, ev.currentTarget);
+        m.el.querySelector("#ckDone").onclick = () => m.close();
+        m.el.querySelector("#ckSetup").onclick = () => { state.setupKeyId = key.id; m.close(); };
+        m.el.querySelector("#ckCopy").focus();
+      } catch (err) {
+        m.el.querySelector("#ckErr").textContent = err.message;
+        setBusy(btn, false);
+      }
+    });
+  }
+
+  /* —— Setup —— */
+  function fallbackSetup(base) {
+    return {
+      claude: `# Claude Code\nexport ANTHROPIC_BASE_URL="${base}"\nexport ANTHROPIC_AUTH_TOKEN="KEY"`,
+      codex: `# Codex (~/.codex/config.toml)\nmodel_provider = "tama"\nmodel = "gpt-5.3-codex"\n\n[model_providers.tama]\nname = "tama-router"\nbase_url = "${base}/v1"\nenv_key = "TAMA_API_KEY"\nwire_api = "responses"\n\nexport TAMA_API_KEY="KEY"`,
+    };
+  }
+
+  function highlight(code) {
+    return code.split("\n").map((line) => {
+      if (/^\s*#/.test(line)) return `<span class="t-c">${escapeHtml(line)}</span>`;
+      if (/^\s*\[.*\]\s*$/.test(line)) return `<span class="t-k">${escapeHtml(line)}</span>`;
+      return line.split(/("[^"]*")/).map((part, i) => {
+        if (i % 2) return `<span class="t-s">${escapeHtml(part)}</span>`;
+        let out = escapeHtml(part);
+        if (i === 0) {
+          out = out.replace(/^(\s*)export\b/, '$1<span class="t-k">export</span>')
+            .replace(/^(\s*(?:<span class="t-k">export<\/span>\s+)?)([\w.]+)(\s*=)/, '$1<span class="t-p">$2</span>$3');
+        }
+        return out;
+      }).join("");
+    }).join("\n");
+  }
+
+  function currentSnippet() {
+    const snippets = fallbackSetup(state.publicUrl);
+    if (state.setup) {
+      if (state.setup.claude) snippets.claude = state.setup.claude;
+      if (state.setup.codex) snippets.codex = state.setup.codex;
+    }
+    const key = state.keys.find((k) => k.id === state.setupKeyId);
+    return (snippets[state.setupTab] || snippets.claude).replaceAll('"KEY"', `"${key ? key.key : "YOUR_API_KEY"}"`);
+  }
+
+  function renderSetup() {
+    if (!state.keys.some((k) => k.id === state.setupKeyId)) state.setupKeyId = state.keys[0] ? state.keys[0].id : null;
+    const sel = $("setupKey");
+    sel.innerHTML = state.keys.length
+      ? state.keys.map((k) => `<option value="${escapeHtml(k.id)}"${k.id === state.setupKeyId ? " selected" : ""}>Key: ${escapeHtml(k.name)}</option>`).join("")
+      : `<option value="">No keys — create one first</option>`;
+    sel.disabled = !state.keys.length;
+    document.querySelectorAll("#view-setup [data-tab]").forEach((b) => {
+      const on = b.dataset.tab === state.setupTab;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    $("setupFile").textContent = state.setupTab === "codex" ? "~/.codex/config.toml + shell" : "~/.zshrc  ·  ~/.bashrc";
+    $("setupSnippet").innerHTML = highlight(currentSnippet());
+  }
+
+  /* —— Routing —— */
+  const strategy = () => (state.routing && state.routing.settings.strategy) || "usage-based";
+  const strategyMeta = () => STRATEGIES.find((x) => x[0] === strategy()) || STRATEGIES[0];
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+
+  function routingDirty() {
+    return !!(state.routing && state.routingDraft) &&
+      (JSON.stringify(state.routingDraft) !== JSON.stringify(state.routing.settings) || $("rtExtKey").value !== "");
+  }
+
+  function optsHTML(name, list, value) {
+    return list.map(([id, title, desc]) => `<label class="opt"><input type="radio" name="${name}" value="${id}"${id === value ? " checked" : ""} /><span><strong>${escapeHtml(title)}</strong><em>${escapeHtml(desc)}</em></span></label>`).join("");
+  }
+
+  function renderRouting(force) {
+    // background refreshes must not rebuild the form under the cursor
+    if (!force && state.routingDraft && $("view-routing").contains(document.activeElement)) { updateRoutingDirty(); return; }
+    if (!state.routing) {
+      $("strategyOpts").innerHTML = `<div class="skel" style="height:64px"></div>`;
+      return;
+    }
+    if (!state.routingDraft || !routingDirty()) state.routingDraft = clone(state.routing.settings);
+    const d = state.routingDraft;
+    d.external = d.external || {};
+    $("strategyOpts").innerHTML = optsHTML("strategy", STRATEGIES, d.strategy);
+    $("classifierOpts").innerHTML = optsHTML("classifier", CLASSIFIERS, d.classifier);
+    $("clsSubscription").classList.toggle("hidden", d.classifier !== "subscription");
+    $("clsExternal").classList.toggle("hidden", d.classifier !== "external");
+    $("clsTimeout").classList.toggle("hidden", d.classifier === "heuristic");
+    $("rtClsModel").value = d.classifier_model || "";
+    $("rtExtUrl").value = d.external.base_url || "";
+    $("rtExtModel").value = d.external.model || "";
+    $("rtExtKey").placeholder = state.routing.api_key_set ? "•••••••• (stored, leave blank to keep)" : "Optional for local endpoints";
+    $("rtExtKeyHelp").textContent = state.routing.api_key_set ? "A key is stored. Type a new one to replace it." : "Stored on the server, never sent back to the browser.";
+    $("rtTimeout").value = d.timeout_ms;
+    $("tierRows").innerHTML = TIERS.map(([t, help]) => `<tr>
+      <td><strong>${t}</strong><small>${escapeHtml(help)}</small></td>
+      <td data-label="Claude Code"><input data-tier="${t}" data-provider="claude" value="${escapeHtml(d.models.claude[t] || "")}" aria-label="Claude Code model for ${t}" spellcheck="false" /></td>
+      <td data-label="Codex"><input data-tier="${t}" data-provider="codex" value="${escapeHtml(d.models.codex[t] || "")}" aria-label="Codex model for ${t}" spellcheck="false" /></td>
+    </tr>`).join("");
+    $("rtDefaultTier").innerHTML = TIERS.map(([t]) => `<option${t === d.default_tier ? " selected" : ""}>${t}</option>`).join("");
+    updateRoutingDirty();
+  }
+
+  function updateRoutingDirty() {
+    const dirty = routingDirty();
+    $("routingSave").disabled = !dirty;
+    $("routingDirty").textContent = dirty ? "Unsaved changes" : "";
+  }
+
+  function routingPayload() {
+    const p = clone(state.routingDraft);
+    p.external = Object.assign({}, p.external, { api_key: $("rtExtKey").value.trim() });
+    return p;
+  }
+
+  // one delegated listener keeps the draft in sync with every input on the page
+  $("view-routing").addEventListener("input", (e) => {
+    const d = state.routingDraft;
+    if (!d) return;
+    const t = e.target;
+    if (t.name === "strategy") d.strategy = t.value;
+    else if (t.name === "classifier") { d.classifier = t.value; renderRouting(true); return; }
+    else if (t.id === "rtClsModel") d.classifier_model = t.value;
+    else if (t.id === "rtExtUrl") d.external.base_url = t.value;
+    else if (t.id === "rtExtModel") d.external.model = t.value;
+    else if (t.id === "rtTimeout") d.timeout_ms = Number(t.value);
+    else if (t.id === "rtDefaultTier") d.default_tier = t.value;
+    else if (t.dataset.tier) d.models[t.dataset.provider][t.dataset.tier] = t.value;
+    updateRoutingDirty();
+  });
+
+  $("routingSave").onclick = async () => {
+    const btn = $("routingSave");
+    setBusy(btn, true, "Saving");
+    try {
+      state.routing = await api("/admin/api/routing", { method: "PUT", body: JSON.stringify(routingPayload()) });
+      $("rtExtKey").value = "";
+      state.routingDraft = clone(state.routing.settings);
+      toast("Routing saved");
+    } catch (e) { toast(e.message, "err"); }
+    finally { setBusy(btn, false); renderRouting(true); }
+  };
+
+  $("rtTestBtn").onclick = async () => {
+    const btn = $("rtTestBtn");
+    const out = $("rtTestOut");
+    setBusy(btn, true);
+    try {
+      const d = await api("/admin/api/routing/test", {
+        method: "POST",
+        body: JSON.stringify({ provider: $("rtTestProvider").value, text: $("rtTestText").value, settings: routingPayload() }),
+      });
+      const cls = { SIMPLE: "ok", MEDIUM: "accent", COMPLEX: "warn", REASONING: "out" }[d.tier] || "off";
+      out.innerHTML = `<span class="chip ${cls}">${escapeHtml(d.tier)}</span>${ico("arrowRight", true)}<code>${escapeHtml(d.model)}</code>
+        <span class="hint">via ${escapeHtml(d.source)} · ${d.ms} ms</span>${d.error ? `<span class="msg err" style="flex-basis:100%">${escapeHtml(d.error)}</span>` : ""}`;
+    } catch (e) {
+      out.innerHTML = `<span class="msg err">${escapeHtml(e.message)}</span>`;
+    } finally { setBusy(btn, false); }
+  };
+  $("rtTestText").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) $("rtTestBtn").click(); });
+
+  /* —— Data —— */
+  async function loadAll() {
+    const [accounts, keys, status] = await Promise.all([
+      api("/admin/api/accounts"),
+      api("/admin/api/keys"),
+      api("/admin/api/status"),
+    ]);
+    state.accounts = Array.isArray(accounts) ? accounts : [];
+    state.keys = Array.isArray(keys) ? keys : [];
+    state.status = status || {};
+    state.publicUrl = (status && status.public_url) || location.origin;
+    if (!state.setup) state.setup = await apiOptional("/admin/api/setup");
+    state.routing = (await apiOptional("/admin/api/routing")) || state.routing;
+    state.loadedAt = Date.now();
+    renderRoute();
+  }
+
+  async function checkHealth() {
+    let ok = false;
+    try { ok = (await fetch("/healthz", { cache: "no-store" })).ok; } catch {}
+    state.healthy = ok;
+    if (state.authed) renderChrome();
+  }
+
+  async function refreshQuota(btn) {
+    setBusy(btn, true, "Refreshing");
+    try {
+      await api("/admin/api/quota/refresh", { method: "POST", body: "{}" });
+      state.animateMeters = true;
+      await loadAll();
+      toast("Usage refreshed");
+    } catch (e) { toast(e.message, "err"); }
+    finally { setBusy(btn, false); }
+  }
+
+  async function logout() {
+    try { await api("/admin/api/logout", { method: "POST", body: "{}" }); } catch { /* endpoint optional */ }
+    document.cookie = "tama_admin=; Max-Age=0; Path=/";
+    Object.assign(state, { authed: false, accounts: [], keys: [], status: null, loadedAt: null });
+    location.hash = "#/login";
+    showLogin();
+  }
+
+  function showLogin() {
+    state.authed = false;
+    $("appView").classList.add("hidden");
+    $("loginView").classList.remove("hidden");
+    $("adminToken").focus();
+  }
+
+  function showApp() {
+    state.authed = true;
+    const r = parseRoute();
+    if (r === "login") { state.route = "accounts"; if (location.hash !== "#/accounts") location.hash = "#/accounts"; }
+    else state.route = r;
+    renderRoute();
+    checkHealth();
+  }
+
+  /* —— Theme —— */
+  function effectiveTheme() {
+    return document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  }
+  function renderThemeBtn() {
+    const dark = effectiveTheme() === "dark";
+    $("themeBtn").innerHTML = ico(dark ? "sun" : "moon", true);
+    $("themeBtn").title = dark ? "Switch to light mode" : "Switch to dark mode";
+  }
+  $("themeBtn").onclick = () => {
+    const next = effectiveTheme() === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("tama-theme", next); } catch {}
+    renderThemeBtn();
+  };
+
+  /* —— Events —— */
+  $("revealToken").onclick = () => {
+    const inp = $("adminToken");
+    const show = inp.type === "password";
+    inp.type = show ? "text" : "password";
+    $("revealToken").innerHTML = ico(show ? "eyeOff" : "eye");
+    $("revealToken").setAttribute("aria-label", show ? "Hide token" : "Show token");
+  };
+
+  $("loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    $("loginErr").textContent = "";
+    const btn = $("loginBtn");
+    setBusy(btn, true, "Signing in");
+    try {
+      await api("/admin/api/login", { method: "POST", body: JSON.stringify({ token: $("adminToken").value.trim() }) });
+      $("adminToken").value = "";
+      state.animateMeters = true;
+      showApp();
+      await loadAll();
+    } catch (err) {
+      $("loginErr").textContent = err.status === 401 ? "That token doesn't match ADMIN_TOKEN." : err.message;
+    } finally { setBusy(btn, false); }
+  });
+
+  $("logoutBtn").onclick = logout;
+  $("copySetupUrl").innerHTML = ico("copy", true);
+  $("copySetupUrl").onclick = () => copyText(state.publicUrl, $("copySetupUrl"), "Endpoint copied");
+  $("accountsRefresh").onclick = () => refreshQuota($("accountsRefresh"));
+  $("accountsConnect").onclick = () => navigate("connect");
+  $("createKeyBtn").onclick = openCreateKey;
+
+  // re-authorize an existing account in place: skip provider + label, go straight to sign-in
+  function startReconnect(a) {
+    state.reconnect = a;
+    $("provider").value = a.provider;
+    $("label").value = a.label || "";
+    $("oauthErr").textContent = "";
+    $("oauthInput").value = "";
+    navigate("connect");
+    setWizStep("label");
+    $("oauthForm").requestSubmit();
+  }
+
+  function setWizStep(step) {
+    state.connectStep = step;
+    const order = ["label", "signin", "done"];
+    const cur = step === "signin" ? 1 : 0;
+    document.querySelectorAll("#wizSteps li").forEach((li) => {
+      const i = order.indexOf(li.dataset.wiz);
+      // step 3 (paste) is shown together with step 2, so both light up on signin
+      li.classList.toggle("on", step === "signin" ? i >= 1 : i === cur);
+      li.classList.toggle("done", i < cur);
+    });
+    $("connectPick").classList.toggle("hidden", step !== "pick");
+    $("connectWiz").classList.toggle("hidden", step === "pick");
+    $("wizLabel").classList.toggle("hidden", step !== "label");
+    $("oauthBox").classList.toggle("hidden", step !== "signin");
+    const p = $("provider").value;
+    $("wizHeading").textContent = PROVIDER_LABEL[p] || "Provider";
+    $("wizPv").outerHTML = pvTile(p).replace('class="pv', 'id="wizPv" class="pv');
+    $("connectTitle").textContent = state.reconnect ? "Reconnect account" : "Connect account";
+    $("connectSub").textContent = state.reconnect
+      ? `Sign in again to restore “${state.reconnect.label || state.reconnect.id}”. Its label, settings and history are kept.`
+      : step === "pick"
+      ? "Choose a provider, then sign in with OAuth."
+      : p === "codex"
+        ? "Sign in with ChatGPT. If the browser can't load localhost:1455, copy the URL from the address bar."
+        : "Sign in with your Claude account, then copy the code shown on the page.";
+  }
+
+  document.querySelectorAll(".provider").forEach((card) => {
+    card.onclick = () => {
+      $("provider").value = card.dataset.provider;
+      $("oauthErr").textContent = "";
+      state.oauth = null;
+      $("oauthInput").value = "";
+      setWizStep("label");
+      $("label").focus();
+    };
+  });
+
+  $("connectChange").onclick = () => {
+    state.reconnect = null;
+    state.oauth = null;
+    $("oauthInput").value = "";
+    $("oauthErr").textContent = "";
+    setWizStep("pick");
+  };
+
+  $("oauthForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    $("oauthErr").textContent = "";
+    const btn = $("startOauth");
+    setBusy(btn, true, "Generating");
+    try {
+      const data = await api("/admin/api/oauth/start", {
+        method: "POST",
+        body: JSON.stringify({ provider: $("provider").value, label: $("label").value }),
+      });
+      state.oauth = data;
+      $("oauthHint").textContent = data.hint || "";
+      $("authUrl").href = data.auth_url;
+      $("authUrl").textContent = data.auth_url;
+      $("openAuthUrl").href = data.auth_url;
+      setWizStep("signin");
+    } catch (err) {
+      $("oauthErr").textContent = err.message;
+    } finally { setBusy(btn, false); }
+  });
+
+  $("copyAuthUrl").onclick = () => { if (state.oauth && state.oauth.auth_url) copyText(state.oauth.auth_url, $("copyAuthUrl")); };
+  $("openAuthUrl").addEventListener("click", () => setTimeout(() => $("oauthInput").focus(), 300));
+
+  $("cancelOauth").onclick = () => {
+    state.oauth = null;
+    $("oauthInput").value = "";
+    $("oauthErr").textContent = "";
+    if (state.reconnect) { state.reconnect = null; navigate("accounts"); return; }
+    setWizStep("label");
+  };
+
+  $("completeOauth").onclick = async () => {
+    $("oauthErr").textContent = "";
+    if (!state.oauth) return;
+    if (!$("oauthInput").value.trim()) { $("oauthErr").textContent = "Paste the code or redirect URL first."; $("oauthInput").focus(); return; }
+    const btn = $("completeOauth");
+    setBusy(btn, true, "Connecting");
+    try {
+      await api("/admin/api/oauth/complete", {
+        method: "POST",
+        body: JSON.stringify({
+          provider: state.oauth.provider, state: state.oauth.state, input: $("oauthInput").value,
+          account_id: state.reconnect ? state.reconnect.id : undefined,
+        }),
+      });
+      toast(state.reconnect ? "Account reconnected" : "Account connected");
+      state.reconnect = null;
+      state.oauth = null;
+      $("oauthInput").value = "";
+      $("label").value = "";
+      setWizStep("pick");
+      state.animateMeters = true;
+      await loadAll();
+      navigate("accounts");
+    } catch (err) {
+      $("oauthErr").textContent = err.message;
+    } finally { setBusy(btn, false); }
+  };
+
+  document.querySelectorAll("#view-setup [data-tab]").forEach((b) => {
+    b.onclick = () => { state.setupTab = b.dataset.tab; renderSetup(); };
+  });
+  $("setupKey").onchange = (e) => { state.setupKeyId = e.target.value; renderSetup(); };
+  $("copySetup").onclick = () => copyText(currentSnippet(), $("copySetup"));
+
+  window.addEventListener("hashchange", () => {
+    const r = parseRoute();
+    if (!state.authed) { if (r !== "login") location.hash = "#/login"; showLogin(); return; }
+    if (r === "login") { location.hash = "#/accounts"; return; }
+    if (r === "connect" && state.route !== "connect" && !state.reconnect) state.connectStep = null;
+    if (r !== "connect") state.reconnect = null;
+    state.route = r;
+    renderRoute();
+  });
+
+  // keep meters and "x ago" fresh while the tab is visible; skip while renaming or a modal is open
+  setInterval(() => {
+    if (state.authed && !document.hidden && !document.querySelector(".rename-input, .backdrop")) {
+      loadAll().catch(() => {});
+      checkHealth();
+    }
+  }, 60000);
+
+  /* —— Boot —— */
+  hydrateIcons();
+  renderThemeBtn();
+  api("/admin/api/status").then(async (status) => {
+    state.status = status;
+    state.publicUrl = status.public_url || location.origin;
+    showApp();
+    await loadAll();
+  }).catch(() => {
+    location.hash = "#/login";
+    showLogin();
+  });
+})();
+</script>
+</body>
+</html>

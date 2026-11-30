@@ -1,0 +1,16 @@
+/data/
+*.db
+*.db-*
+/bin/
+/dist/
+.env
+.DS_Store
+
+assets/
+.impeccable/
+.taste-skill/
+
+# editor / agent tooling
+.cursor/
+.agents/
+skills-lock.json
