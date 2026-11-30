@@ -167,6 +167,10 @@ In the SQLite database under `DATA_DIR`, on your server only. Back up and protec
 **Does the auto router cost extra?**
 The heuristic is free. The subscription decision model uses a few tokens of a Claude account per new prompt. An external endpoint is billed by that provider.
 
+## License
+
+[MIT](LICENSE). Use it, fork it, ship it.
+
 ## Disclaimer
 
 tama-router is an independent open-source project, not affiliated with Anthropic, OpenAI or AutoRouter. Using subscription OAuth tokens through a proxy may be subject to each provider's terms of service. Review them and use your own accounts responsibly.
